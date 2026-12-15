@@ -23,6 +23,7 @@ interface NavbarProps {
   onToggleAdminMode: () => void;
   onOpenLogin: () => void;
   onLogout: () => void;
+  onOpenMobileSidebar: () => void;
 }
 
 const THAI_MONTHS = [
@@ -48,6 +49,7 @@ export function Navbar({
   onToggleAdminMode,
   onOpenLogin,
   onLogout,
+  onOpenMobileSidebar,
 }: NavbarProps) {
   const [clockText, setClockText] = useState<string>("กำลังโหลดเวลา...");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,8 +76,18 @@ export function Navbar({
     <header className="sticky top-0 z-40 glass-nav border-b border-purple-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between min-h-[68px] py-2.5 gap-3">
-          {/* Brand Logo & School Name */}
-          <a href="#top" className="flex items-center gap-3 min-w-0 group">
+          {/* Left: Mobile Sidebar Trigger + Brand Logo & School Name */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              onClick={onOpenMobileSidebar}
+              type="button"
+              aria-label="เปิดเมนูด้านซ้าย"
+              className="lg:hidden flex-shrink-0 p-2 rounded-xl text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200/70 cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <a href="#top" className="flex items-center gap-3 min-w-0 group">
             <div className="flex-shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-900 via-purple-700 to-pink-600 p-0.5 shadow-md shadow-purple-900/20 flex items-center justify-center group-hover:scale-105 transition-transform">
               <svg
                 viewBox="0 0 64 64"
@@ -130,6 +142,7 @@ export function Navbar({
               </p>
             </div>
           </a>
+          </div>
 
           {/* Desktop Quick Nav Links */}
           <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">

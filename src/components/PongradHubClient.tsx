@@ -14,6 +14,7 @@ import { Footer } from "./Footer";
 import { HeroSection } from "./HeroSection";
 import { HistorySection } from "./HistorySection";
 import { IdentitySection } from "./IdentitySection";
+import { LeftSidebar } from "./LeftSidebar";
 import { Navbar } from "./Navbar";
 import { ProjectModal, type ProjectFormValues } from "./ProjectModal";
 import { RevealOnScroll } from "./RevealOnScroll";
@@ -58,6 +59,7 @@ export function PongradHubClient({
     Boolean(initialAdminEmail)
   );
   const [loginModalOpen, setLoginModalOpen] = useState<boolean>(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
   const [projectModalOpen, setProjectModalOpen] = useState<boolean>(false);
   const [editingProject, setEditingProject] = useState<HubProject | null>(null);
@@ -567,9 +569,26 @@ export function PongradHubClient({
         onToggleAdminMode={handleToggleAdminMode}
         onOpenLogin={() => setLoginModalOpen(true)}
         onLogout={handleLogout}
+        onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
       />
 
-      <HeroSection projectCount={projects.length} visitorCount={visitorCount} />
+      <div className="flex flex-1 min-w-0">
+        <LeftSidebar
+          projectCount={projects.length}
+          isAuthenticated={Boolean(adminEmail)}
+          isAdminMode={isAdminMode}
+          supabaseEnabled={supabaseEnabled}
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+          onToggleAdminMode={handleToggleAdminMode}
+          onOpenLogin={() => setLoginModalOpen(true)}
+        />
+
+        <div className="flex-1 flex flex-col min-w-0">
+          <HeroSection
+            projectCount={projects.length}
+            visitorCount={visitorCount}
+          />
 
       {/* Admin Banner */}
       {isAdminMode && (
@@ -679,6 +698,8 @@ export function PongradHubClient({
       </main>
 
       <Footer visitorCount={visitorCount} />
+        </div>
+      </div>
 
       <ProjectModal
         isOpen={projectModalOpen}
