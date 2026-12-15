@@ -1,0 +1,128 @@
+import {
+  Award,
+  BookOpen,
+  Cpu,
+  Landmark,
+  LayoutGrid,
+  Sparkles,
+  Sun,
+  Users,
+} from "lucide-react";
+
+interface HeroSectionProps {
+  projectCount: number;
+}
+
+export function HeroSection({ projectCount }: HeroSectionProps) {
+  return (
+    <section
+      id="top"
+      className="relative overflow-hidden bg-gradient-to-br from-purple-950 via-purple-800 to-pink-700 text-white border-b-4 border-pink-400"
+    >
+      <div className="absolute inset-0 hero-pattern pointer-events-none" />
+      <div className="absolute -top-28 -right-28 w-80 h-80 bg-pink-500/25 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-purple-500/25 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
+          {/* Heritage Badge + Buddhist Way School Badge */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-5">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark text-xs sm:text-sm text-pink-200 font-heading font-medium shadow-lg">
+              <Sparkles className="w-4 h-4 text-pink-300" />
+              <span>ก่อตั้ง 17 มกราคม พ.ศ. 2467 • กว่า 102 ปีแห่งการสร้างคนดี</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 text-xs sm:text-sm text-pink-100 font-heading font-semibold border border-pink-300/70 shadow-lg shadow-blue-900/30">
+              <Sun className="w-4 h-4 text-pink-200" />
+              <span>โรงเรียนวิถีพุทธ</span>
+            </div>
+          </div>
+
+          {/* School Title */}
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+            โรงเรียนวัดโป่งแรด{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-white">
+              (ปคุณวิทยาคาร)
+            </span>
+          </h2>
+          <p className="mt-3 font-heading text-base sm:text-lg font-medium text-pink-200 tracking-wide">
+            ปณิธานสูงสุดของโรงเรียน: “สร้างคนดีเหนือสิ่งอื่นใด”
+          </p>
+          <p className="mt-2 text-purple-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+            เว็บไซต์ทางการและศูนย์รวมระบบสารสนเทศดิจิทัล (PONGRAD DIGITAL HUB)
+            ตำบลพลับพลา อำเภอเมืองจันทบุรี จังหวัดจันทบุรี
+            สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาจันทบุรี เขต 1
+          </p>
+
+          {/* Action Buttons */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <a
+              href="#digital-hub"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm sm:text-base font-heading font-semibold text-purple-950 bg-gradient-to-r from-pink-200 via-pink-300 to-pink-200 hover:brightness-105 shadow-lg shadow-pink-500/25 transition-all active:scale-95"
+            >
+              <LayoutGrid className="w-5 h-5 text-purple-900" />
+              <span>เข้าสู่ระบบดิจิทัล</span>
+            </a>
+            <a
+              href="#history"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm sm:text-base font-heading font-medium text-white glass-dark hover:bg-white/15 transition-all active:scale-95"
+            >
+              <BookOpen className="w-5 h-5 text-pink-300" />
+              <span>อ่านประวัติโรงเรียน</span>
+            </a>
+          </div>
+
+          {/* 4 Highlight Stat Cards */}
+          <div className="mt-10 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+              <div className="w-9 h-9 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2">
+                <Landmark className="w-5 h-5" />
+              </div>
+              <p className="font-heading text-xl sm:text-2xl font-bold text-white">
+                พ.ศ. 2467
+              </p>
+              <p className="text-xs text-purple-100/90 mt-0.5">
+                ปีที่ก่อตั้งโรงเรียน
+              </p>
+            </div>
+
+            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+              <div className="w-9 h-9 mx-auto rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center mb-2">
+                <Cpu className="w-5 h-5" />
+              </div>
+              <p className="font-heading text-xl sm:text-2xl font-bold text-pink-300">
+                {projectCount} ระบบ
+              </p>
+              <p className="text-xs text-purple-100/90 mt-0.5">
+                ศูนย์รวมระบบดิจิทัล
+              </p>
+            </div>
+
+            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+              <div className="w-9 h-9 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2">
+                <Award className="w-5 h-5" />
+              </div>
+              <p className="font-heading text-xl sm:text-2xl font-bold text-white">
+                17 ท่าน
+              </p>
+              <p className="text-xs text-purple-100/90 mt-0.5">
+                ทำเนียบผู้บริหาร
+              </p>
+            </div>
+
+            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+              <div className="w-9 h-9 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2">
+                <Users className="w-5 h-5" />
+              </div>
+              <p className="font-heading text-xl sm:text-2xl font-bold text-white">
+                9 ท่าน
+              </p>
+              <p className="text-xs text-purple-100/90 mt-0.5">
+                คณะกรรมการสถานศึกษา
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

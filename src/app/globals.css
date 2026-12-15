@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-heading: var(--font-prompt), sans-serif;
+  --font-body: var(--font-sarabun), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sarabun), sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: var(--font-prompt), sans-serif;
+}
+
+/* Hero Geometric Pattern (Purple & Pink) */
+.hero-pattern {
+  background-image: radial-gradient(
+      rgba(244, 114, 182, 0.22) 1.5px,
+      transparent 1.5px
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+}
+
+/* Glassmorphism */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-dark {
+  background: rgba(59, 7, 100, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(244, 114, 182, 0.32);
+}
+
+/* Hide scrollbars on horizontal tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Card Hover Transition */
+.hover-lift {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(107, 33, 168, 0.1),
+    0 8px 10px -6px rgba(219, 39, 119, 0.07);
+}
+
+/* Toast Animation */
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.toast-enter {
+  animation: slideInUp 0.3s ease-out forwards;
+}
+
+/* Scroll Margin for Sticky Navbar */
+section[id] {
+  scroll-margin-top: 84px;
+}
