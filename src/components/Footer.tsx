@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUp, School } from "lucide-react";
+import { ArrowUp, Code2, Coffee, School } from "lucide-react";
 
 export function Footer() {
   const [buddhistYear, setBuddhistYear] = useState<number>(2569);
@@ -97,9 +97,13 @@ export function Footer() {
               &copy; {buddhistYear} โรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)
               สงวนลิขสิทธิ์
             </p>
-            <p className="text-[11px] text-pink-200/90 font-heading">
-              พัฒนาโดย ครูเอก · &copy; 2026 Crafted with code &amp; coffee by
-              Kru Aek. All rights reserved.
+            <p className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-[11px] text-pink-200/90 font-heading flex-wrap">
+              <Code2 className="w-3.5 h-3.5 text-pink-300 flex-shrink-0" />
+              <span>
+                พัฒนาโดย ครูเอก · &copy; 2026 Crafted with code &amp; coffee by
+                Kru Aek. All rights reserved.
+              </span>
+              <Coffee className="w-3.5 h-3.5 text-pink-300 flex-shrink-0" />
             </p>
           </div>
           <div className="flex items-center gap-4">
