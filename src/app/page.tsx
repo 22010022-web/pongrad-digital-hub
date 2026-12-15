@@ -39,8 +39,11 @@ export default async function HomePage() {
           initialProjects = projectRows as HubProject[];
         }
         initialAdminEmail = authData.user?.email ?? null;
-        if (!statsError && statsRow && typeof statsRow.total_visits === "number") {
-          initialVisitorCount = statsRow.total_visits;
+        if (!statsError && statsRow && statsRow.total_visits !== null && statsRow.total_visits !== undefined) {
+          const parsed = Number(statsRow.total_visits);
+          if (!Number.isNaN(parsed)) {
+            initialVisitorCount = parsed;
+          }
         }
       }
     } catch (error) {

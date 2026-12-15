@@ -104,6 +104,7 @@ export function PongradHubClient({
         const alreadyVisited = sessionStorage.getItem(SESSION_VISITED_KEY);
 
         if (supabaseEnabled) {
+          let synced = false;
           if (!alreadyVisited) {
             const res = await fetch("/api/visits", { method: "POST" });
             if (res.ok) {
@@ -113,6 +114,7 @@ export function PongradHubClient({
               if (!cancelled && typeof data.totalVisits === "number") {
                 setVisitorCount(data.totalVisits);
                 sessionStorage.setItem(SESSION_VISITED_KEY, "1");
+                synced = true;
               }
             }
           } else if (visitorCount === null) {
@@ -123,8 +125,20 @@ export function PongradHubClient({
               };
               if (!cancelled && typeof data.totalVisits === "number") {
                 setVisitorCount(data.totalVisits);
+                synced = true;
               }
             }
+          } else {
+            synced = true;
+          }
+
+          // Fallback to local counter if site_stats table is not yet created on Supabase
+          if (!synced) {
+            const current = Number(localStorage.getItem(LOCAL_VISITS_KEY) || "0");
+            const next = alreadyVisited ? Math.max(current, 1) : current + 1;
+            localStorage.setItem(LOCAL_VISITS_KEY, String(next));
+            sessionStorage.setItem(SESSION_VISITED_KEY, "1");
+            if (!cancelled) setVisitorCount(next);
           }
         } else {
           const current = Number(localStorage.getItem(LOCAL_VISITS_KEY) || "0");

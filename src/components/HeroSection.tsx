@@ -37,18 +37,18 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
               <Sun className="w-4 h-4 text-pink-200" />
               <span>โรงเรียนวิถีพุทธ</span>
             </div>
-            {visitorCount !== null && (
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-dark text-xs sm:text-sm text-emerald-200 font-heading font-medium shadow-lg">
-                <Eye className="w-4 h-4 text-emerald-300" />
-                <span>
-                  ผู้เข้าชม{" "}
-                  <strong className="text-white">
-                    {visitorCount.toLocaleString("th-TH")}
-                  </strong>{" "}
-                  ครั้ง
-                </span>
-              </div>
-            )}
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-dark text-xs sm:text-sm text-emerald-200 font-heading font-medium shadow-lg">
+              <Eye className="w-4 h-4 text-emerald-300" />
+              <span>
+                ผู้เข้าชม{" "}
+                <strong className="text-white">
+                  {visitorCount !== null
+                    ? visitorCount.toLocaleString("th-TH")
+                    : "..."}
+                </strong>{" "}
+                ครั้ง
+              </span>
+            </div>
           </div>
 
           {/* School Title */}

@@ -111,12 +111,14 @@ export function Footer({ visitorCount = null }: FooterProps) {
             </p>
           </div>
           <div className="flex items-center flex-wrap justify-center gap-3 sm:gap-4">
-            {visitorCount !== null && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-pink-400/30 text-pink-100 font-heading font-medium">
-                <Eye className="w-3.5 h-3.5 text-emerald-300" />
-                ผู้เข้าชม {visitorCount.toLocaleString("th-TH")} ครั้ง
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-pink-400/30 text-pink-100 font-heading font-medium">
+              <Eye className="w-3.5 h-3.5 text-emerald-300" />
+              ผู้เข้าชม{" "}
+              {visitorCount !== null
+                ? visitorCount.toLocaleString("th-TH")
+                : "..."}{" "}
+              ครั้ง
+            </span>
             <span className="flex items-center gap-1.5 font-heading font-medium text-pink-200">
               <span className="w-2.5 h-2.5 rounded-full bg-purple-400 border border-white/40" />
               <span className="w-2.5 h-2.5 rounded-full bg-pink-400 border border-white/40 -ml-1" />

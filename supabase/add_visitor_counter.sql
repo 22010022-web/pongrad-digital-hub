@@ -47,3 +47,6 @@ $$;
 
 -- อนุญาตให้ทั้งผู้เยี่ยมชมทั่วไป (anon) และผู้ใช้ที่ล็อกอิน (authenticated) เรียกฟังก์ชันนี้ได้
 GRANT EXECUTE ON FUNCTION public.increment_site_visits(TEXT) TO anon, authenticated;
+
+-- รีโหลด schema cache ของ PostgREST ทันที
+NOTIFY pgrst, 'reload schema';
