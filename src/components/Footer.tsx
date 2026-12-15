@@ -92,9 +92,16 @@ export function Footer() {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-purple-200/80">
-          <p>
-            &copy; {buddhistYear} โรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร) สงวนลิขสิทธิ์
-          </p>
+          <div className="text-center sm:text-left space-y-1">
+            <p>
+              &copy; {buddhistYear} โรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)
+              สงวนลิขสิทธิ์
+            </p>
+            <p className="text-[11px] text-pink-200/90 font-heading">
+              พัฒนาโดย ครูเอก · &copy; 2026 Crafted with code &amp; coffee by
+              Kru Aek. All rights reserved.
+            </p>
+          </div>
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 font-heading font-medium text-pink-200">
               <span className="w-2.5 h-2.5 rounded-full bg-purple-400 border border-white/40" />
