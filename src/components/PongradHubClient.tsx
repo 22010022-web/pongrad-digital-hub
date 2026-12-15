@@ -19,19 +19,26 @@ import { ProjectModal, type ProjectFormValues } from "./ProjectModal";
 import { ToastContainer } from "./ToastContainer";
 
 const LOCAL_STORAGE_KEY = "pongrad_official_hub_projects_v3";
+const LOCAL_VISITS_KEY = "pongrad_hub_local_visits_v1";
+const SESSION_VISITED_KEY = "pongrad_hub_session_visited";
 
 interface PongradHubClientProps {
   initialProjects: HubProject[];
   initialAdminEmail: string | null;
+  initialVisitorCount: number | null;
   supabaseEnabled: boolean;
 }
 
 export function PongradHubClient({
   initialProjects,
   initialAdminEmail,
+  initialVisitorCount,
   supabaseEnabled,
 }: PongradHubClientProps) {
   const [projects, setProjects] = useState<HubProject[]>(initialProjects);
+  const [visitorCount, setVisitorCount] = useState<number | null>(
+    initialVisitorCount
+  );
   const [currentCategory, setCurrentCategory] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -86,6 +93,56 @@ export function PongradHubClient({
     } catch {
       // ignore localStorage errors
     }
+  }, [supabaseEnabled]);
+
+  // Record website visit once per browser session
+  useEffect(() => {
+    let cancelled = false;
+
+    const recordVisit = async () => {
+      try {
+        const alreadyVisited = sessionStorage.getItem(SESSION_VISITED_KEY);
+
+        if (supabaseEnabled) {
+          if (!alreadyVisited) {
+            const res = await fetch("/api/visits", { method: "POST" });
+            if (res.ok) {
+              const data = (await res.json()) as {
+                totalVisits: number | null;
+              };
+              if (!cancelled && typeof data.totalVisits === "number") {
+                setVisitorCount(data.totalVisits);
+                sessionStorage.setItem(SESSION_VISITED_KEY, "1");
+              }
+            }
+          } else if (visitorCount === null) {
+            const res = await fetch("/api/visits");
+            if (res.ok) {
+              const data = (await res.json()) as {
+                totalVisits: number | null;
+              };
+              if (!cancelled && typeof data.totalVisits === "number") {
+                setVisitorCount(data.totalVisits);
+              }
+            }
+          }
+        } else {
+          const current = Number(localStorage.getItem(LOCAL_VISITS_KEY) || "0");
+          const next = alreadyVisited ? Math.max(current, 1) : current + 1;
+          localStorage.setItem(LOCAL_VISITS_KEY, String(next));
+          sessionStorage.setItem(SESSION_VISITED_KEY, "1");
+          if (!cancelled) setVisitorCount(next);
+        }
+      } catch {
+        // Ignore visitor counter errors so the page stays fast
+      }
+    };
+
+    void recordVisit();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabaseEnabled]);
 
   // Listen to Supabase Auth state changes
@@ -358,7 +415,7 @@ export function PongradHubClient({
         onLogout={handleLogout}
       />
 
-      <HeroSection projectCount={projects.length} />
+      <HeroSection projectCount={projects.length} visitorCount={visitorCount} />
 
       {/* Admin Banner */}
       {isAdminMode && (
@@ -445,7 +502,7 @@ export function PongradHubClient({
         <BoardSection />
       </main>
 
-      <Footer />
+      <Footer visitorCount={visitorCount} />
 
       <ProjectModal
         isOpen={projectModalOpen}

@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUp, Code2, Coffee, School } from "lucide-react";
+import { ArrowUp, Code2, Coffee, Eye, School } from "lucide-react";
 
-export function Footer() {
+interface FooterProps {
+  visitorCount?: number | null;
+}
+
+export function Footer({ visitorCount = null }: FooterProps) {
   const [buddhistYear, setBuddhistYear] = useState<number>(2569);
 
   useEffect(() => {
@@ -106,7 +110,13 @@ export function Footer() {
               <Coffee className="w-3.5 h-3.5 text-pink-300 flex-shrink-0" />
             </p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center flex-wrap justify-center gap-3 sm:gap-4">
+            {visitorCount !== null && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-pink-400/30 text-pink-100 font-heading font-medium">
+                <Eye className="w-3.5 h-3.5 text-emerald-300" />
+                ผู้เข้าชม {visitorCount.toLocaleString("th-TH")} ครั้ง
+              </span>
+            )}
             <span className="flex items-center gap-1.5 font-heading font-medium text-pink-200">
               <span className="w-2.5 h-2.5 rounded-full bg-purple-400 border border-white/40" />
               <span className="w-2.5 h-2.5 rounded-full bg-pink-400 border border-white/40 -ml-1" />

@@ -10,26 +10,38 @@ export default async function HomePage() {
   const supabaseEnabled = isSupabaseConfigured();
   let initialProjects: HubProject[] = DEFAULT_PROJECTS;
   let initialAdminEmail: string | null = null;
+  let initialVisitorCount: number | null = null;
 
   if (supabaseEnabled) {
     try {
       const supabase = await createServerSupabaseClient();
       if (supabase) {
-        const [{ data: projectRows, error: projectError }, { data: authData }] =
-          await Promise.all([
-            supabase
-              .from("hub_projects")
-              .select("*")
-              .eq("is_active", true)
-              .order("sort_order", { ascending: true })
-              .order("created_at", { ascending: true }),
-            supabase.auth.getUser(),
-          ]);
+        const [
+          { data: projectRows, error: projectError },
+          { data: authData },
+          { data: statsRow, error: statsError },
+        ] = await Promise.all([
+          supabase
+            .from("hub_projects")
+            .select("*")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
+          supabase.auth.getUser(),
+          supabase
+            .from("site_stats")
+            .select("total_visits")
+            .eq("key", "pongrad_hub")
+            .maybeSingle(),
+        ]);
 
         if (!projectError && projectRows && projectRows.length > 0) {
           initialProjects = projectRows as HubProject[];
         }
         initialAdminEmail = authData.user?.email ?? null;
+        if (!statsError && statsRow && typeof statsRow.total_visits === "number") {
+          initialVisitorCount = statsRow.total_visits;
+        }
       }
     } catch (error) {
       console.error("Failed to fetch initial Supabase data:", error);
@@ -40,6 +52,7 @@ export default async function HomePage() {
     <PongradHubClient
       initialProjects={initialProjects}
       initialAdminEmail={initialAdminEmail}
+      initialVisitorCount={initialVisitorCount}
       supabaseEnabled={supabaseEnabled}
     />
   );

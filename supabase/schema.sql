@@ -74,3 +74,44 @@ FROM (VALUES
     ('PDF Tools By ครูเอก', 'ชุดเครื่องมือจัดการไฟล์ PDF ออฟไลน์', 'รวมเครื่องมือรวมไฟล์ แยกหน้า และจัดการเอกสาร PDF บนเบราว์เซอร์โดยไม่ต้องอัปโหลดข้อมูล', 'สื่อการสอน/เครื่องมือ', 'active', '#', 'file-text', 'blue', 9)
 ) AS v(code, title, description, category, status, url, icon, color, sort_order)
 WHERE NOT EXISTS (SELECT 1 FROM public.hub_projects LIMIT 1);
+
+-- 4. ตารางและฟังก์ชันนับจำนวนผู้เยี่ยมชมเว็บไซต์ (Visitor Counter)
+CREATE TABLE IF NOT EXISTS public.site_stats (
+    key TEXT PRIMARY KEY,
+    total_visits BIGINT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+INSERT INTO public.site_stats (key, total_visits)
+VALUES ('pongrad_hub', 0)
+ON CONFLICT (key) DO NOTHING;
+
+ALTER TABLE public.site_stats ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can view site stats" ON public.site_stats;
+CREATE POLICY "Public can view site stats"
+ON public.site_stats FOR SELECT
+USING (true);
+
+CREATE OR REPLACE FUNCTION public.increment_site_visits(stat_key TEXT DEFAULT 'pongrad_hub')
+RETURNS BIGINT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    new_count BIGINT;
+BEGIN
+    INSERT INTO public.site_stats (key, total_visits, updated_at)
+    VALUES (stat_key, 1, now())
+    ON CONFLICT (key)
+    DO UPDATE SET
+        total_visits = public.site_stats.total_visits + 1,
+        updated_at = now()
+    RETURNING total_visits INTO new_count;
+
+    RETURN new_count;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.increment_site_visits(TEXT) TO anon, authenticated;
