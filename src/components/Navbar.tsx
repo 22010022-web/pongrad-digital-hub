@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Award,
   BookOpen,
+  Images,
   LayoutGrid,
   LogIn,
   LogOut,
@@ -133,8 +134,14 @@ export function Navbar({
           {/* Desktop Quick Nav Links */}
           <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
             <a
+              href="#gallery"
+              className="px-3 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
+            >
+              ภาพกิจกรรม
+            </a>
+            <a
               href="#identity"
-              className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
+              className="px-3 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
             >
               อัตลักษณ์
             </a>
@@ -235,6 +242,13 @@ export function Navbar({
         {mobileMenuOpen && (
           <div className="lg:hidden pb-3 pt-1 border-t border-purple-100/70">
             <div className="grid grid-cols-2 gap-2">
+              <a
+                href="#gallery"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+              >
+                <Images className="w-4 h-4 text-pink-600" /> ภาพกิจกรรม
+              </a>
               <a
                 href="#identity"
                 onClick={() => setMobileMenuOpen(false)}

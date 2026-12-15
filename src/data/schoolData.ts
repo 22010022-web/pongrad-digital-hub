@@ -2,9 +2,43 @@ import type {
   BoardMember,
   DirectorItem,
   HubProject,
+  HubSlide,
   ProjectColor,
   TimelineItem,
 } from "@/types/hub";
+
+export const DEFAULT_SLIDES: HubSlide[] = [
+  {
+    id: "slide-1",
+    title: "บรรยากาศโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)",
+    subtitle:
+      "สถานศึกษาแห่งความภูมิใจกว่า 102 ปี ร่มรื่น ปลอดภัย และเปี่ยมด้วยความร่วมมือจากวัดและชุมชน",
+    badge: "บรรยากาศโรงเรียน",
+    image_url: "/images/slides/slide-campus.jpg",
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    id: "slide-2",
+    title: "ก้าวสู่โรงเรียนยุคดิจิทัล (PONGRAD DIGITAL HUB)",
+    subtitle:
+      "ยกระดับการบริหารจัดการและการเรียนรู้ด้วยเทคโนโลยีสารสนเทศครบวงจรเพื่อครูและนักเรียน",
+    badge: "นวัตกรรมดิจิทัล",
+    image_url: "/images/slides/slide-digital.jpg",
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: "slide-3",
+    title: "โรงเรียนวิถีพุทธ • สร้างคนดีเหนือสิ่งอื่นใด",
+    subtitle:
+      "ปลูกฝังคุณธรรม จริยธรรม และดำเนินชีวิตตามหลักไตรสิกขาอย่างมีความสุขและยั่งยืน",
+    badge: "โรงเรียนวิถีพุทธ",
+    image_url: "/images/slides/slide-buddhist-way.jpg",
+    sort_order: 3,
+    is_active: true,
+  },
+];
 
 export const CATEGORIES = [
   "ทั้งหมด",

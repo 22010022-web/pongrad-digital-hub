@@ -1,14 +1,15 @@
 import { PongradHubClient } from "@/components/PongradHubClient";
-import { DEFAULT_PROJECTS } from "@/data/schoolData";
+import { DEFAULT_PROJECTS, DEFAULT_SLIDES } from "@/data/schoolData";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import type { HubProject } from "@/types/hub";
+import type { HubProject, HubSlide } from "@/types/hub";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabaseEnabled = isSupabaseConfigured();
   let initialProjects: HubProject[] = DEFAULT_PROJECTS;
+  let initialSlides: HubSlide[] = DEFAULT_SLIDES;
   let initialAdminEmail: string | null = null;
   let initialVisitorCount: number | null = null;
 
@@ -20,6 +21,7 @@ export default async function HomePage() {
           { data: projectRows, error: projectError },
           { data: authData },
           { data: statsRow, error: statsError },
+          { data: slideRows, error: slideError },
         ] = await Promise.all([
           supabase
             .from("hub_projects")
@@ -33,13 +35,27 @@ export default async function HomePage() {
             .select("total_visits")
             .eq("key", "pongrad_hub")
             .maybeSingle(),
+          supabase
+            .from("hub_slides")
+            .select("*")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
         ]);
 
         if (!projectError && projectRows && projectRows.length > 0) {
           initialProjects = projectRows as HubProject[];
         }
+        if (!slideError && slideRows && slideRows.length > 0) {
+          initialSlides = slideRows as HubSlide[];
+        }
         initialAdminEmail = authData.user?.email ?? null;
-        if (!statsError && statsRow && statsRow.total_visits !== null && statsRow.total_visits !== undefined) {
+        if (
+          !statsError &&
+          statsRow &&
+          statsRow.total_visits !== null &&
+          statsRow.total_visits !== undefined
+        ) {
           const parsed = Number(statsRow.total_visits);
           if (!Number.isNaN(parsed)) {
             initialVisitorCount = parsed;
@@ -54,6 +70,7 @@ export default async function HomePage() {
   return (
     <PongradHubClient
       initialProjects={initialProjects}
+      initialSlides={initialSlides}
       initialAdminEmail={initialAdminEmail}
       initialVisitorCount={initialVisitorCount}
       supabaseEnabled={supabaseEnabled}

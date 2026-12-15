@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Database, Plus, RotateCcw, Wrench } from "lucide-react";
 import { DEFAULT_PROJECTS } from "@/data/schoolData";
 import { createClient } from "@/lib/supabase/client";
-import type { HubProject, ToastItem } from "@/types/hub";
+import type { HubProject, HubSlide, ToastItem } from "@/types/hub";
 import { AdminLoginModal } from "./AdminLoginModal";
 import { BoardSection } from "./BoardSection";
 import { ConfirmModal } from "./ConfirmModal";
@@ -16,14 +16,21 @@ import { HistorySection } from "./HistorySection";
 import { IdentitySection } from "./IdentitySection";
 import { Navbar } from "./Navbar";
 import { ProjectModal, type ProjectFormValues } from "./ProjectModal";
+import { RevealOnScroll } from "./RevealOnScroll";
+import {
+  SchoolShowcaseSlider,
+  type SlideFormValues,
+} from "./SchoolShowcaseSlider";
 import { ToastContainer } from "./ToastContainer";
 
 const LOCAL_STORAGE_KEY = "pongrad_official_hub_projects_v3";
+const LOCAL_SLIDES_KEY = "pongrad_official_hub_slides_v1";
 const LOCAL_VISITS_KEY = "pongrad_hub_local_visits_v1";
 const SESSION_VISITED_KEY = "pongrad_hub_session_visited";
 
 interface PongradHubClientProps {
   initialProjects: HubProject[];
+  initialSlides: HubSlide[];
   initialAdminEmail: string | null;
   initialVisitorCount: number | null;
   supabaseEnabled: boolean;
@@ -31,11 +38,13 @@ interface PongradHubClientProps {
 
 export function PongradHubClient({
   initialProjects,
+  initialSlides,
   initialAdminEmail,
   initialVisitorCount,
   supabaseEnabled,
 }: PongradHubClientProps) {
   const [projects, setProjects] = useState<HubProject[]>(initialProjects);
+  const [slides, setSlides] = useState<HubSlide[]>(initialSlides);
   const [visitorCount, setVisitorCount] = useState<number | null>(
     initialVisitorCount
   );
@@ -88,6 +97,13 @@ export function PongradHubClient({
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setProjects(parsed);
+        }
+      }
+      const savedSlides = localStorage.getItem(LOCAL_SLIDES_KEY);
+      if (savedSlides) {
+        const parsedSlides = JSON.parse(savedSlides);
+        if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
+          setSlides(parsedSlides);
         }
       }
     } catch {
@@ -186,6 +202,130 @@ export function PongradHubClient({
     } catch {
       // ignore
     }
+  };
+
+  const persistLocalSlides = (nextSlides: HubSlide[]) => {
+    try {
+      localStorage.setItem(LOCAL_SLIDES_KEY, JSON.stringify(nextSlides));
+    } catch {
+      // ignore
+    }
+  };
+
+  const refreshSlidesFromSupabase = async () => {
+    const supabase = createClient();
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from("hub_slides")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (!error && data) {
+      setSlides(data as HubSlide[]);
+    }
+  };
+
+  const handleSaveSlide = async (values: SlideFormValues) => {
+    setIsSaving(true);
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+
+        const payload = {
+          title: values.title,
+          subtitle: values.subtitle,
+          badge: values.badge,
+          image_url: values.image_url,
+          sort_order: values.sort_order,
+          is_active: true,
+        };
+
+        if (values.id && !values.id.startsWith("slide-")) {
+          const { error } = await supabase
+            .from("hub_slides")
+            .update(payload)
+            .eq("id", values.id);
+          if (error) throw error;
+          showToast("อัปเดตภาพสไลด์บนฐานข้อมูลเรียบร้อยแล้ว", "success");
+        } else {
+          const { error } = await supabase.from("hub_slides").insert(payload);
+          if (error) throw error;
+          showToast("เพิ่มภาพสไลด์ใหม่บนฐานข้อมูลเรียบร้อยแล้ว", "success");
+        }
+
+        await refreshSlidesFromSupabase();
+      } else {
+        setSlides((prev) => {
+          let next: HubSlide[];
+          if (values.id) {
+            next = prev.map((s) =>
+              s.id === values.id ? { ...s, ...values, id: values.id } : s
+            );
+            showToast("อัปเดตภาพสไลด์เรียบร้อยแล้ว", "success");
+          } else {
+            next = [
+              ...prev,
+              {
+                ...values,
+                id: `slide-${Date.now()}`,
+                is_active: true,
+              },
+            ];
+            showToast("เพิ่มภาพสไลด์เรียบร้อยแล้ว", "success");
+          }
+          next.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+          persistLocalSlides(next);
+          return next;
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(
+        "ไม่สามารถบันทึกภาพสไลด์ได้ (กรุณารัน supabase/add_slides.sql บน Supabase ก่อน)",
+        "error"
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleAskDeleteSlide = (slide: HubSlide) => {
+    setConfirmState({
+      isOpen: true,
+      title: "ลบภาพสไลด์นี้?",
+      message: `ต้องการลบภาพ "${slide.title}" ออกจากสไลด์หน้าแรกใช่หรือไม่?`,
+      action: async () => {
+        setIsSaving(true);
+        try {
+          if (supabaseEnabled && !slide.id.startsWith("slide-")) {
+            const supabase = createClient();
+            if (!supabase) throw new Error("Supabase client unavailable");
+            const { error } = await supabase
+              .from("hub_slides")
+              .delete()
+              .eq("id", slide.id);
+            if (error) throw error;
+            await refreshSlidesFromSupabase();
+          } else {
+            setSlides((prev) => {
+              const next = prev.filter((s) => s.id !== slide.id);
+              persistLocalSlides(next);
+              return next;
+            });
+          }
+          showToast("ลบภาพสไลด์เรียบร้อยแล้ว", "success");
+        } catch (err) {
+          console.error(err);
+          showToast("ไม่สามารถลบภาพสไลด์ได้ กรุณาลองใหม่อีกครั้ง", "error");
+        } finally {
+          setIsSaving(false);
+          setConfirmState((prev) => ({ ...prev, isOpen: false, action: null }));
+        }
+      },
+    });
   };
 
   const refreshFromSupabase = async () => {
@@ -479,41 +619,63 @@ export function PongradHubClient({
       )}
 
       <main className="flex-grow">
-        <IdentitySection />
+        <RevealOnScroll>
+          <SchoolShowcaseSlider
+            slides={slides}
+            isAdminMode={isAdminMode}
+            isSaving={isSaving}
+            onSaveSlide={handleSaveSlide}
+            onDeleteSlide={handleAskDeleteSlide}
+          />
+        </RevealOnScroll>
 
-        <DigitalHubSection
-          projects={projects}
-          currentCategory={currentCategory}
-          searchQuery={searchQuery}
-          isAdminMode={isAdminMode}
-          isSaving={isSaving}
-          onSelectCategory={setCurrentCategory}
-          onSearchChange={setSearchQuery}
-          onResetFilters={() => {
-            setCurrentCategory("ทั้งหมด");
-            setSearchQuery("");
-          }}
-          onOpenAddModal={() => {
-            setEditingProject(null);
-            setProjectModalOpen(true);
-          }}
-          onOpenEditModal={(project) => {
-            setEditingProject(project);
-            setProjectModalOpen(true);
-          }}
-          onAskDelete={handleAskDelete}
-          onMoveProject={handleMoveProject}
-          onNotifyUnlinked={(code) =>
-            showToast(
-              `ระบบ ${code} ยังไม่ได้ผูก URL จริง — เปิดโหมดผู้ดูแลเพื่อเพิ่มลิงก์ได้เลยครับ`,
-              "info"
-            )
-          }
-        />
+        <RevealOnScroll>
+          <IdentitySection />
+        </RevealOnScroll>
 
-        <HistorySection />
-        <DirectorsSection />
-        <BoardSection />
+        <RevealOnScroll>
+          <DigitalHubSection
+            projects={projects}
+            currentCategory={currentCategory}
+            searchQuery={searchQuery}
+            isAdminMode={isAdminMode}
+            isSaving={isSaving}
+            onSelectCategory={setCurrentCategory}
+            onSearchChange={setSearchQuery}
+            onResetFilters={() => {
+              setCurrentCategory("ทั้งหมด");
+              setSearchQuery("");
+            }}
+            onOpenAddModal={() => {
+              setEditingProject(null);
+              setProjectModalOpen(true);
+            }}
+            onOpenEditModal={(project) => {
+              setEditingProject(project);
+              setProjectModalOpen(true);
+            }}
+            onAskDelete={handleAskDelete}
+            onMoveProject={handleMoveProject}
+            onNotifyUnlinked={(code) =>
+              showToast(
+                `ระบบ ${code} ยังไม่ได้ผูก URL จริง — เปิดโหมดผู้ดูแลเพื่อเพิ่มลิงก์ได้เลยครับ`,
+                "info"
+              )
+            }
+          />
+        </RevealOnScroll>
+
+        <RevealOnScroll>
+          <HistorySection />
+        </RevealOnScroll>
+
+        <RevealOnScroll>
+          <DirectorsSection />
+        </RevealOnScroll>
+
+        <RevealOnScroll>
+          <BoardSection />
+        </RevealOnScroll>
       </main>
 
       <Footer visitorCount={visitorCount} />

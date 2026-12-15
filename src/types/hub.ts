@@ -75,6 +75,16 @@ export interface BoardMember {
   isSecretary?: boolean;
 }
 
+export interface HubSlide {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  image_url: string;
+  sort_order: number;
+  is_active?: boolean;
+}
+
 export interface ToastItem {
   id: string;
   message: string;

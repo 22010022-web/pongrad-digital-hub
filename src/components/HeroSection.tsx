@@ -9,6 +9,7 @@ import {
   Sun,
   Users,
 } from "lucide-react";
+import { AnimatedCounter } from "./AnimatedCounter";
 
 interface HeroSectionProps {
   projectCount: number;
@@ -19,11 +20,12 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-gradient-to-br from-purple-950 via-purple-800 to-pink-700 text-white border-b-4 border-pink-400"
+      className="relative overflow-hidden bg-gradient-to-br from-purple-950 via-purple-800 to-pink-700 text-white"
     >
       <div className="absolute inset-0 hero-pattern pointer-events-none" />
-      <div className="absolute -top-28 -right-28 w-80 h-80 bg-pink-500/25 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-purple-500/25 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-28 -right-28 w-80 h-80 bg-pink-500/30 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+      <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-purple-400/30 rounded-full blur-3xl pointer-events-none animate-float-delayed" />
+      <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-fuchsia-400/15 rounded-full blur-3xl pointer-events-none animate-float-slow" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
@@ -104,7 +106,7 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
                 <Cpu className="w-5 h-5" />
               </div>
               <p className="font-heading text-xl sm:text-2xl font-bold text-pink-300">
-                {projectCount} ระบบ
+                <AnimatedCounter value={projectCount} /> ระบบ
               </p>
               <p className="text-xs text-purple-100/90 mt-0.5">
                 ศูนย์รวมระบบดิจิทัล
@@ -116,7 +118,7 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
                 <Award className="w-5 h-5" />
               </div>
               <p className="font-heading text-xl sm:text-2xl font-bold text-white">
-                17 ท่าน
+                <AnimatedCounter value={17} /> ท่าน
               </p>
               <p className="text-xs text-purple-100/90 mt-0.5">
                 ทำเนียบผู้บริหาร
@@ -128,7 +130,7 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
                 <Users className="w-5 h-5" />
               </div>
               <p className="font-heading text-xl sm:text-2xl font-bold text-white">
-                9 ท่าน
+                <AnimatedCounter value={9} /> ท่าน
               </p>
               <p className="text-xs text-purple-100/90 mt-0.5">
                 คณะกรรมการสถานศึกษา
@@ -136,6 +138,27 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Decorative Wave Divider */}
+      <div className="relative w-full overflow-hidden leading-none pointer-events-none -mb-px">
+        <svg
+          viewBox="0 0 1440 70"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-7 sm:h-12"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0 32C240 72 480 72 720 40C960 8 1200 8 1440 44V70H0V32Z"
+            fill="#FAF5FF"
+            fillOpacity="0.45"
+          />
+          <path
+            d="M0 46C300 12 600 12 900 44C1140 68 1320 56 1440 38V70H0V46Z"
+            fill="#FAF5FF"
+          />
+        </svg>
       </div>
     </section>
   );
