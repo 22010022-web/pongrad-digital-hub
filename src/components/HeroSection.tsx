@@ -29,6 +29,19 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
+          {/* Official School Emblem */}
+          <div className="mb-4 relative">
+            <div className="absolute inset-0 rounded-full bg-pink-300/35 blur-xl scale-110 pointer-events-none" />
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/95 p-1.5 shadow-xl shadow-purple-950/30 border-2 border-pink-200/90 flex items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/school-logo.png"
+                alt="ตราโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)"
+                className="w-full h-full object-contain drop-shadow-xs"
+              />
+            </div>
+          </div>
+
           {/* Heritage Badge + Buddhist Way School Badge */}
           <div className="flex flex-wrap items-center justify-center gap-2.5 mb-5">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark text-xs sm:text-sm text-pink-200 font-heading font-medium shadow-lg">

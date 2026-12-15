@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, Lock, Mail } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
@@ -48,8 +48,13 @@ export default function AdminLoginPage() {
       <div className="absolute inset-0 hero-pattern pointer-events-none" />
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-pink-200/40 p-6 sm:p-8">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-purple-800 to-pink-600 text-white flex items-center justify-center shadow-lg mb-3">
-            <ShieldCheck className="w-7 h-7" />
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-white p-1.5 border border-purple-100 shadow-lg flex items-center justify-center mb-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/school-logo.png"
+              alt="ตราโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="font-heading text-xl font-bold text-purple-950">
             เข้าสู่ระบบผู้ดูแลระบบ

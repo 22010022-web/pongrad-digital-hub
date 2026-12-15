@@ -225,16 +225,26 @@ export function LeftSidebar({
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-purple-900 via-purple-800 to-pink-700 p-3 text-white shadow-lg shadow-purple-900/20 border border-pink-400/30">
             <div className="absolute -right-6 -top-6 w-20 h-20 rounded-full bg-pink-400/25 blur-xl pointer-events-none" />
             <div className="relative flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-heading font-semibold uppercase tracking-wider text-pink-200">
-                    DIGITAL COMMAND
-                  </span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white/95 p-0.5 shadow-sm flex-shrink-0 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/school-logo.png"
+                    alt="ตราโรงเรียนวัดโป่งแรด"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
-                <p className="font-heading text-sm font-bold truncate mt-0.5">
-                  PONGRAD HUB
-                </p>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-[10px] font-heading font-semibold uppercase tracking-wider text-pink-200">
+                      DIGITAL COMMAND
+                    </span>
+                  </div>
+                  <p className="font-heading text-sm font-bold truncate mt-0.5">
+                    PONGRAD HUB
+                  </p>
+                </div>
               </div>
               {!closeOnClick && (
                 <button

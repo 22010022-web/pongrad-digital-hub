@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUp, Code2, Coffee, Eye, School } from "lucide-react";
+import { ArrowUp, Code2, Coffee, Eye } from "lucide-react";
 
 interface FooterProps {
   visitorCount?: number | null;
@@ -21,8 +21,13 @@ export function Footer({ visitorCount = null }: FooterProps) {
           {/* Col 1: School Info */}
           <div className="md:col-span-2 space-y-2">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300">
-                <School className="w-5 h-5" />
+              <div className="w-12 h-12 rounded-2xl bg-white/95 p-1 border border-pink-300/60 shadow-md flex items-center justify-center flex-shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/school-logo.png"
+                  alt="ตราโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h3 className="font-heading font-bold text-lg text-white">

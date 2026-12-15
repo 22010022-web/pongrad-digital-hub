@@ -88,46 +88,13 @@ export function Navbar({
             </button>
 
             <a href="#top" className="flex items-center gap-3 min-w-0 group">
-            <div className="flex-shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-900 via-purple-700 to-pink-600 p-0.5 shadow-md shadow-purple-900/20 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <svg
-                viewBox="0 0 64 64"
-                className="w-full h-full rounded-xl"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient
-                    id="navPink"
-                    x1="0"
-                    y1="0"
-                    x2="64"
-                    y2="64"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop offset="0%" stopColor="#FCE7F3" />
-                    <stop offset="50%" stopColor="#F472B6" />
-                    <stop offset="100%" stopColor="#EC4899" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M32 6L52 14V30C52 43.5 43.2 54.6 32 58C20.8 54.6 12 43.5 12 30V14L32 6Z"
-                  stroke="url(#navPink)"
-                  strokeWidth="2.5"
-                  fill="rgba(59, 7, 100, 0.72)"
-                />
-                <path
-                  d="M20 38C20 38 25 35 32 38C39 35 44 38 44 38V24C44 24 39 21 32 24C25 21 20 24 20 24V38Z"
-                  stroke="url(#navPink)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path d="M32 24V38" stroke="url(#navPink)" strokeWidth="2" />
-                <path
-                  d="M32 11L34 15.8L39 17.8L34 19.8L32 24.5L30 19.8L25 17.8L30 15.8L32 11Z"
-                  fill="url(#navPink)"
-                />
-              </svg>
+            <div className="flex-shrink-0 w-11 h-11 rounded-2xl bg-white p-0.5 shadow-sm border border-purple-100 flex items-center justify-center group-hover:scale-105 transition-transform">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/school-logo.png"
+                alt="ตราโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="truncate">
               <h1 className="font-heading font-bold text-sm sm:text-base text-purple-950 leading-tight truncate">
