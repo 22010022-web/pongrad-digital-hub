@@ -574,7 +574,8 @@ export function PongradHubClient({
 
       <div className="flex flex-1 min-w-0">
         <LeftSidebar
-          projectCount={projects.length}
+          projects={projects}
+          visitorCount={visitorCount}
           isAuthenticated={Boolean(adminEmail)}
           isAdminMode={isAdminMode}
           supabaseEnabled={supabaseEnabled}
@@ -582,6 +583,7 @@ export function PongradHubClient({
           onCloseMobile={() => setMobileSidebarOpen(false)}
           onToggleAdminMode={handleToggleAdminMode}
           onOpenLogin={() => setLoginModalOpen(true)}
+          onNotify={showToast}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
