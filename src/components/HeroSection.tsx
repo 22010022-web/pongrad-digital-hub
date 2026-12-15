@@ -27,7 +27,7 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
       <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-purple-400/30 rounded-full blur-3xl pointer-events-none animate-float-delayed" />
       <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-fuchsia-400/15 rounded-full blur-3xl pointer-events-none animate-float-slow" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
           {/* Heritage Badge + Buddhist Way School Badge */}
           <div className="flex flex-wrap items-center justify-center gap-2.5 mb-5">

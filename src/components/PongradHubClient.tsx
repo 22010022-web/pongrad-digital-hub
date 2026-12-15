@@ -60,6 +60,7 @@ export function PongradHubClient({
   );
   const [loginModalOpen, setLoginModalOpen] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
   const [projectModalOpen, setProjectModalOpen] = useState<boolean>(false);
   const [editingProject, setEditingProject] = useState<HubProject | null>(null);
@@ -572,13 +573,15 @@ export function PongradHubClient({
         onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
       />
 
-      <div className="flex flex-1 min-w-0">
+      <div className="flex-1 min-w-0">
         <LeftSidebar
           projects={projects}
           visitorCount={visitorCount}
           isAuthenticated={Boolean(adminEmail)}
           isAdminMode={isAdminMode}
           supabaseEnabled={supabaseEnabled}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
           onToggleAdminMode={handleToggleAdminMode}
@@ -586,11 +589,19 @@ export function PongradHubClient({
           onNotify={showToast}
         />
 
-        <div className="flex-1 flex flex-col min-w-0">
-          <HeroSection
-            projectCount={projects.length}
-            visitorCount={visitorCount}
-          />
+        <div
+          className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-300 ${
+            sidebarCollapsed ? "lg:pl-[98px]" : "lg:pl-[296px]"
+          }`}
+        >
+          <div className="lg:pr-3 lg:pt-3">
+            <div className="lg:rounded-3xl overflow-hidden lg:shadow-lg lg:shadow-purple-950/10">
+              <HeroSection
+                projectCount={projects.length}
+                visitorCount={visitorCount}
+              />
+            </div>
+          </div>
 
       {/* Admin Banner */}
       {isAdminMode && (

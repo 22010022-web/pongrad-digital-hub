@@ -74,7 +74,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 glass-nav border-b border-purple-100 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-3 sm:px-5 lg:px-6">
         <div className="flex items-center justify-between min-h-[68px] py-2.5 gap-3">
           {/* Left: Mobile Sidebar Trigger + Brand Logo & School Name */}
           <div className="flex items-center gap-2.5 min-w-0">
@@ -144,45 +144,17 @@ export function Navbar({
           </a>
           </div>
 
-          {/* Desktop Quick Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
-            <a
-              href="#gallery"
-              className="px-3 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
-            >
-              ภาพกิจกรรม
-            </a>
-            <a
-              href="#identity"
-              className="px-3 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
-            >
-              อัตลักษณ์
-            </a>
-            <a
-              href="#digital-hub"
-              className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
-            >
-              ศูนย์รวมระบบ
-            </a>
-            <a
-              href="#history"
-              className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
-            >
-              ประวัติโรงเรียน
-            </a>
-            <a
-              href="#directors"
-              className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
-            >
-              ทำเนียบผู้บริหาร
-            </a>
-            <a
-              href="#board"
-              className="px-3.5 py-1.5 rounded-xl text-xs font-heading font-medium text-slate-700 hover:bg-white hover:text-purple-700 hover:shadow-sm transition-all"
-            >
-              คณะกรรมการสถานศึกษา
-            </a>
-          </nav>
+          {/* Desktop Center Status Pill (replaces duplicate nav links) */}
+          <div className="hidden lg:flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-purple-50 via-pink-50 to-purple-50 border border-purple-100 shadow-xs">
+            <Sparkles className="w-3.5 h-3.5 text-pink-600" />
+            <span className="text-xs font-heading font-semibold text-purple-900">
+              โรงเรียนวิถีพุทธ
+            </span>
+            <span className="text-pink-400">•</span>
+            <span className="text-xs font-heading text-slate-600">
+              “สร้างคนดีเหนือสิ่งอื่นใด”
+            </span>
+          </div>
 
           {/* Right Controls: Admin Mode / Auth & Mobile Menu */}
           <div className="flex items-center gap-2 flex-shrink-0">
