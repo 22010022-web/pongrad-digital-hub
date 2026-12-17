@@ -89,14 +89,37 @@ function getInitialLabel(fullName: string): string {
   return cleaned.slice(0, 2) || "คร";
 }
 
-function isLowerPrimary(staff: HubStaff): boolean {
-  const text = `${staff.department} ${staff.subjects}`;
-  return /ป\.?\s*[1-3]/.test(text);
+function splitTeacherRows(teachers: HubStaff[]): HubStaff[][] {
+  const n = teachers.length;
+  if (n === 0) return [];
+  if (n <= 4) return [teachers];
+  if (n <= 7) {
+    // e.g. 5 -> [2,3], 6 -> [3,3], 7 -> [3,4]
+    const first = n === 5 ? 2 : 3;
+    return [teachers.slice(0, first), teachers.slice(first)];
+  }
+  if (n <= 11) {
+    // e.g. 10 -> [3,3,4], 9 -> [2,3,4], 11 -> [3,4,4]
+    const first = n === 9 ? 2 : 3;
+    const second = n === 11 ? 4 : 3;
+    return [
+      teachers.slice(0, first),
+      teachers.slice(first, first + second),
+      teachers.slice(first + second),
+    ];
+  }
+  const rows: HubStaff[][] = [];
+  for (let i = 0; i < n; i += 4) {
+    rows.push(teachers.slice(i, i + 4));
+  }
+  return rows;
 }
 
-function isUpperPrimary(staff: HubStaff): boolean {
-  const text = `${staff.department} ${staff.subjects}`;
-  return /ป\.?\s*[4-6]/.test(text);
+function getRowGridClass(count: number): string {
+  if (count === 1) return "max-w-sm mx-auto grid-cols-1";
+  if (count === 2) return "max-w-2xl mx-auto grid-cols-1 sm:grid-cols-2";
+  if (count === 3) return "max-w-4xl mx-auto grid-cols-1 sm:grid-cols-3";
+  return "max-w-7xl mx-auto grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 }
 
 function TierConnector({ label }: { label: string }) {
@@ -173,36 +196,19 @@ export function StaffSection({
     });
   }, [staffList, selectedGroup, query]);
 
-  // Group into Staircase Tiers (1 -> 2 -> 3 -> 4 -> Support)
+  // Group into clean 3-Tier Staircase (Director -> Teaching Faculty -> Support Staff)
   const staircaseTiers = useMemo(() => {
     const directors = staffList.filter((s) => s.staff_group === "ผู้บริหาร");
-    const earlyChildhood = staffList.filter((s) => s.staff_group === "ปฐมวัย");
-    const allPrimary = staffList.filter((s) => s.staff_group === "ประถมศึกษา");
+    const teachers = staffList.filter(
+      (s) => s.staff_group === "ปฐมวัย" || s.staff_group === "ประถมศึกษา"
+    );
     const support = staffList.filter(
       (s) => s.staff_group === "บุคลากรสนับสนุน"
     );
 
-    const lowerPrimary: HubStaff[] = [];
-    const upperPrimary: HubStaff[] = [];
-    const unassignedPrimary: HubStaff[] = [];
-
-    for (const s of allPrimary) {
-      if (isLowerPrimary(s)) lowerPrimary.push(s);
-      else if (isUpperPrimary(s)) upperPrimary.push(s);
-      else unassignedPrimary.push(s);
-    }
-
-    // Balance unassigned primary teachers nicely into tier 3 (target 3) then tier 4
-    for (const s of unassignedPrimary) {
-      if (lowerPrimary.length < 3) lowerPrimary.push(s);
-      else upperPrimary.push(s);
-    }
-
     return {
       directors,
-      earlyChildhood,
-      lowerPrimary,
-      upperPrimary,
+      teacherRows: splitTeacherRows(teachers),
       support,
     };
   }, [staffList]);
@@ -647,51 +653,44 @@ export function StaffSection({
           </div>
         </div>
 
-        {/* Staircase Org-Chart View (1 -> 2 -> 3 -> 4 -> Support) */}
+        {/* Clean 3-Tier Staircase Org-Chart View */}
         {showStaircase ? (
-          <div className="space-y-1">
-            {/* Tier 1: Director (1) */}
+          <div className="space-y-2">
+            {/* Tier 1: Director */}
             {staircaseTiers.directors.length > 0 && (
               <div className="flex flex-wrap justify-center gap-4">
                 {staircaseTiers.directors.map(renderDirectorCard)}
               </div>
             )}
 
-            {/* Tier 2: Early Childhood (2) */}
-            {staircaseTiers.earlyChildhood.length > 0 && (
+            {/* Tier 2: Teaching Faculty (Continuous Staircase Rows without sub-level dividers) */}
+            {staircaseTiers.teacherRows.length > 0 && (
               <div>
-                <TierConnector label="ระดับปฐมวัย (อนุบาล 1 – 3)" />
-                <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                  {staircaseTiers.earlyChildhood.map(renderStaffCard)}
+                <TierConnector label="คณะครูผู้สอน" />
+                <div className="space-y-4 sm:space-y-5">
+                  {staircaseTiers.teacherRows.map((row, rowIdx) => (
+                    <div
+                      key={rowIdx}
+                      className={`grid gap-4 sm:gap-5 ${getRowGridClass(
+                        row.length
+                      )}`}
+                    >
+                      {row.map(renderStaffCard)}
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* Tier 3: Lower Primary (3) */}
-            {staircaseTiers.lowerPrimary.length > 0 && (
-              <div>
-                <TierConnector label="ระดับประถมศึกษาตอนต้น (ป.1 – ป.3)" />
-                <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                  {staircaseTiers.lowerPrimary.map(renderStaffCard)}
-                </div>
-              </div>
-            )}
-
-            {/* Tier 4: Upper Primary (4) */}
-            {staircaseTiers.upperPrimary.length > 0 && (
-              <div>
-                <TierConnector label="ระดับประถมศึกษาตอนปลาย (ป.4 – ป.6)" />
-                <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                  {staircaseTiers.upperPrimary.map(renderStaffCard)}
-                </div>
-              </div>
-            )}
-
-            {/* Tier 5: Support Staff (if any) */}
+            {/* Tier 3: Support Staff (Special Ed Aide & Janitor) */}
             {staircaseTiers.support.length > 0 && (
               <div>
-                <TierConnector label="บุคลากรสนับสนุนและพี่เลี้ยง" />
-                <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <TierConnector label="บุคลากรสนับสนุน (ครูพี่เลี้ยงเด็กพิการ • นักการภารโรง)" />
+                <div
+                  className={`grid gap-4 sm:gap-5 ${getRowGridClass(
+                    staircaseTiers.support.length
+                  )}`}
+                >
                   {staircaseTiers.support.map(renderStaffCard)}
                 </div>
               </div>
