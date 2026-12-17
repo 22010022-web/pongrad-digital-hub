@@ -12,6 +12,7 @@ import {
 import { DEFAULT_PROJECTS } from "@/data/schoolData";
 import { createClient } from "@/lib/supabase/client";
 import type {
+  BoardPhotosMap,
   HeroBackgroundConfig,
   HubProject,
   HubSlide,
@@ -46,6 +47,7 @@ const LOCAL_SLIDES_KEY = "pongrad_official_hub_slides_v1";
 const LOCAL_STAFF_KEY = "pongrad_official_hub_staff_v1";
 const LOCAL_HERO_BG_KEY = "pongrad_official_hub_hero_bg_v1";
 const LOCAL_STUDENT_STATS_KEY = "pongrad_official_hub_student_stats_v1";
+const LOCAL_BOARD_PHOTOS_KEY = "pongrad_official_hub_board_photos_v1";
 const LOCAL_VISITS_KEY = "pongrad_hub_local_visits_v1";
 const SESSION_VISITED_KEY = "pongrad_hub_session_visited";
 
@@ -55,6 +57,7 @@ interface PongradHubClientProps {
   initialStaff: HubStaff[];
   initialHeroBg: HeroBackgroundConfig;
   initialStudentStats: StudentStats;
+  initialBoardPhotos: BoardPhotosMap;
   initialAdminEmail: string | null;
   initialVisitorCount: number | null;
   supabaseEnabled: boolean;
@@ -66,6 +69,7 @@ export function PongradHubClient({
   initialStaff,
   initialHeroBg,
   initialStudentStats,
+  initialBoardPhotos,
   initialAdminEmail,
   initialVisitorCount,
   supabaseEnabled,
@@ -77,6 +81,8 @@ export function PongradHubClient({
     useState<HeroBackgroundConfig>(initialHeroBg);
   const [studentStats, setStudentStats] =
     useState<StudentStats>(initialStudentStats);
+  const [boardPhotos, setBoardPhotos] =
+    useState<BoardPhotosMap>(initialBoardPhotos);
   const [heroBgModalOpen, setHeroBgModalOpen] = useState<boolean>(false);
   const [studentStatsModalOpen, setStudentStatsModalOpen] =
     useState<boolean>(false);
@@ -195,6 +201,13 @@ export function PongradHubClient({
                 ? parsedStats.academic_year.trim()
                 : prev.academic_year,
           }));
+        }
+      }
+      const savedBoardPhotos = localStorage.getItem(LOCAL_BOARD_PHOTOS_KEY);
+      if (savedBoardPhotos) {
+        const parsedPhotos = JSON.parse(savedBoardPhotos) as BoardPhotosMap;
+        if (parsedPhotos && typeof parsedPhotos === "object") {
+          setBoardPhotos(parsedPhotos);
         }
       }
     } catch {
@@ -324,6 +337,66 @@ export function PongradHubClient({
       localStorage.setItem(LOCAL_STUDENT_STATS_KEY, JSON.stringify(nextStats));
     } catch {
       // ignore
+    }
+  };
+
+  const persistLocalBoardPhotos = (nextPhotos: BoardPhotosMap) => {
+    try {
+      localStorage.setItem(LOCAL_BOARD_PHOTOS_KEY, JSON.stringify(nextPhotos));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleUpdateBoardPhoto = async (memberNo: number, photoUrl: string) => {
+    setIsSaving(true);
+    const nextPhotos: BoardPhotosMap = { ...boardPhotos };
+    if (photoUrl) {
+      nextPhotos[String(memberNo)] = photoUrl;
+    } else {
+      delete nextPhotos[String(memberNo)];
+    }
+
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+
+        const { error } = await supabase.from("site_settings").upsert(
+          {
+            key: "board_photos",
+            value: nextPhotos,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" }
+        );
+        if (error) throw error;
+        setBoardPhotos(nextPhotos);
+        showToast(
+          photoUrl
+            ? "อัปเดตรูปโปรไฟล์คณะกรรมการบนฐานข้อมูลเรียบร้อยแล้ว"
+            : "ลบรูปโปรไฟล์คณะกรรมการเรียบร้อยแล้ว",
+          "success"
+        );
+      } else {
+        setBoardPhotos(nextPhotos);
+        persistLocalBoardPhotos(nextPhotos);
+        showToast(
+          photoUrl
+            ? "อัปเดตรูปโปรไฟล์คณะกรรมการเรียบร้อยแล้ว"
+            : "ลบรูปโปรไฟล์คณะกรรมการเรียบร้อยแล้ว",
+          "success"
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      const detail =
+        err && typeof err === "object" && "message" in err
+          ? ` (${String((err as { message: unknown }).message)})`
+          : "";
+      showToast(`ไม่สามารถบันทึกรูปโปรไฟล์คณะกรรมการได้${detail}`, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -1051,7 +1124,12 @@ export function PongradHubClient({
         </RevealOnScroll>
 
         <RevealOnScroll>
-          <BoardSection />
+          <BoardSection
+            boardPhotos={boardPhotos}
+            isAdminMode={isAdminMode}
+            isSaving={isSaving}
+            onUpdateBoardPhoto={handleUpdateBoardPhoto}
+          />
         </RevealOnScroll>
       </main>
 

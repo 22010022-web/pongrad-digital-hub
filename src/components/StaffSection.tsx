@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   Baby,
   BookOpen,
+  Camera,
   Crown,
   GraduationCap,
   Loader2,
@@ -17,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { compressAvatarToDataUrl } from "@/lib/imageUtils";
 import type { HubStaff, StaffGroup, StudentStats } from "@/types/hub";
 import { AnimatedCounter } from "./AnimatedCounter";
 
@@ -52,70 +54,62 @@ const STAFF_GROUPS: ("ทั้งหมด" | StaffGroup)[] = [
 
 const GROUP_STYLES: Record<
   StaffGroup,
-  { badge: string; avatarBg: string; border: string }
+  { badge: string; avatarBg: string; border: string; ring: string }
 > = {
   ผู้บริหาร: {
-    badge: "bg-pink-100 text-pink-800 border-pink-300",
+    badge: "bg-pink-200 text-purple-950 border-pink-300",
     avatarBg: "from-purple-800 to-pink-600 text-white",
-    border: "border-pink-200 ring-1 ring-pink-200/70",
+    border: "border-pink-300",
+    ring: "border-pink-200",
   },
   ปฐมวัย: {
     badge: "bg-amber-50 text-amber-800 border-amber-200",
     avatarBg: "from-amber-500 to-pink-500 text-white",
-    border: "border-slate-200/90 hover:border-amber-300",
+    border: "border-amber-200/80 hover:border-amber-300",
+    ring: "border-amber-200",
   },
   ประถมศึกษา: {
     badge: "bg-purple-50 text-purple-800 border-purple-200",
     avatarBg: "from-purple-700 to-indigo-600 text-white",
-    border: "border-slate-200/90 hover:border-purple-300",
+    border: "border-purple-100 hover:border-purple-300",
+    ring: "border-purple-200",
   },
   บุคลากรสนับสนุน: {
     badge: "bg-emerald-50 text-emerald-800 border-emerald-200",
     avatarBg: "from-emerald-600 to-teal-600 text-white",
-    border: "border-slate-200/90 hover:border-emerald-300",
+    border: "border-emerald-200/80 hover:border-emerald-300",
+    ring: "border-emerald-200",
   },
 };
-
-async function compressAvatarToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพได้"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("ไฟล์นี้ไม่ใช่รูปภาพที่รองรับ"));
-      img.onload = () => {
-        const size = 400;
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("ไม่สามารถประมวลผลรูปภาพได้"));
-          return;
-        }
-        // Center-crop square
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        const webp = canvas.toDataURL("image/webp", 0.8);
-        resolve(
-          webp.startsWith("data:image/webp")
-            ? webp
-            : canvas.toDataURL("image/jpeg", 0.82)
-        );
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 function getInitialLabel(fullName: string): string {
   const cleaned = fullName
     .replace(/^(นางสาว|นาง|นาย|ว่าที่ร้อยตรี|ดร\.|ผอ\.|ครู)/, "")
     .trim();
   return cleaned.slice(0, 2) || "คร";
+}
+
+function isLowerPrimary(staff: HubStaff): boolean {
+  const text = `${staff.department} ${staff.subjects}`;
+  return /ป\.?\s*[1-3]/.test(text);
+}
+
+function isUpperPrimary(staff: HubStaff): boolean {
+  const text = `${staff.department} ${staff.subjects}`;
+  return /ป\.?\s*[4-6]/.test(text);
+}
+
+function TierConnector({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center my-2 sm:my-3">
+      <div className="w-0.5 h-5 sm:h-6 bg-gradient-to-b from-pink-400 to-purple-300" />
+      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-heading font-semibold bg-purple-50 text-purple-800 border border-purple-200/90 shadow-xs">
+        <span className="w-1.5 h-1.5 rounded-full bg-pink-500" />
+        {label}
+      </span>
+      <div className="w-0.5 h-4 sm:h-5 bg-gradient-to-b from-purple-300 to-purple-200/60" />
+    </div>
+  );
 }
 
 export function StaffSection({
@@ -131,6 +125,13 @@ export function StaffSection({
     "ทั้งหมด"
   );
   const [query, setQuery] = useState("");
+
+  // Quick 1-click avatar upload state
+  const quickPhotoInputRef = useRef<HTMLInputElement | null>(null);
+  const [quickTargetStaff, setQuickTargetStaff] = useState<HubStaff | null>(
+    null
+  );
+  const [quickUploadingId, setQuickUploadingId] = useState<string | null>(null);
 
   // Admin modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -172,6 +173,77 @@ export function StaffSection({
     });
   }, [staffList, selectedGroup, query]);
 
+  // Group into Staircase Tiers (1 -> 2 -> 3 -> 4 -> Support)
+  const staircaseTiers = useMemo(() => {
+    const directors = staffList.filter((s) => s.staff_group === "ผู้บริหาร");
+    const earlyChildhood = staffList.filter((s) => s.staff_group === "ปฐมวัย");
+    const allPrimary = staffList.filter((s) => s.staff_group === "ประถมศึกษา");
+    const support = staffList.filter(
+      (s) => s.staff_group === "บุคลากรสนับสนุน"
+    );
+
+    const lowerPrimary: HubStaff[] = [];
+    const upperPrimary: HubStaff[] = [];
+    const unassignedPrimary: HubStaff[] = [];
+
+    for (const s of allPrimary) {
+      if (isLowerPrimary(s)) lowerPrimary.push(s);
+      else if (isUpperPrimary(s)) upperPrimary.push(s);
+      else unassignedPrimary.push(s);
+    }
+
+    // Balance unassigned primary teachers nicely into tier 3 (target 3) then tier 4
+    for (const s of unassignedPrimary) {
+      if (lowerPrimary.length < 3) lowerPrimary.push(s);
+      else upperPrimary.push(s);
+    }
+
+    return {
+      directors,
+      earlyChildhood,
+      lowerPrimary,
+      upperPrimary,
+      support,
+    };
+  }, [staffList]);
+
+  const showStaircase = selectedGroup === "ทั้งหมด" && query.trim() === "";
+
+  const triggerQuickPhotoUpload = (staff: HubStaff) => {
+    setQuickTargetStaff(staff);
+    quickPhotoInputRef.current?.click();
+  };
+
+  const handleQuickPhotoChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    const staff = quickTargetStaff;
+    if (quickPhotoInputRef.current) quickPhotoInputRef.current.value = "";
+    if (!file || !staff || !file.type.startsWith("image/")) return;
+
+    setQuickUploadingId(staff.id);
+    try {
+      const compressed = await compressAvatarToDataUrl(file, 400);
+      await onSaveStaff({
+        id: staff.id,
+        full_name: staff.full_name,
+        short_name: staff.short_name || staff.full_name,
+        position: staff.position,
+        department: staff.department,
+        subjects: staff.subjects,
+        staff_group: staff.staff_group,
+        photo_url: compressed,
+        sort_order: staff.sort_order ?? 1,
+      });
+    } catch {
+      // ignore invalid image
+    } finally {
+      setQuickUploadingId(null);
+      setQuickTargetStaff(null);
+    }
+  };
+
   const openAddModal = () => {
     setEditingStaff(null);
     setFullName("");
@@ -207,7 +279,7 @@ export function StaffSection({
     if (!file || !file.type.startsWith("image/")) return;
     setUploadingPhoto(true);
     try {
-      const compressed = await compressAvatarToDataUrl(file);
+      const compressed = await compressAvatarToDataUrl(file, 400);
       setPhotoUrl(compressed);
     } catch {
       // ignore invalid image
@@ -234,11 +306,183 @@ export function StaffSection({
     setEditingStaff(null);
   };
 
+  const renderDirectorCard = (staff: HubStaff) => {
+    const isUploadingThis = quickUploadingId === staff.id;
+    return (
+      <div
+        key={staff.id}
+        className="hover-lift relative w-full max-w-md mx-auto rounded-3xl bg-gradient-to-br from-purple-900 via-purple-800 to-pink-700 p-6 text-center text-white shadow-xl shadow-purple-900/20 border-2 border-pink-300"
+      >
+        {isAdminMode && (
+          <div className="absolute top-3.5 right-3.5 flex items-center gap-1">
+            <button
+              onClick={() => openEditModal(staff)}
+              type="button"
+              title="แก้ไขข้อมูลผู้บริหาร"
+              className="p-1.5 rounded-lg bg-white/15 hover:bg-amber-500 text-white border border-white/25 transition-colors cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onDeleteStaff(staff)}
+              type="button"
+              title="ลบออกจากทำเนียบ"
+              className="p-1.5 rounded-lg bg-white/15 hover:bg-rose-600 text-white border border-white/25 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        <div className="relative w-24 h-24 mx-auto mb-3.5">
+          {staff.photo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={staff.photo_url}
+              alt={staff.full_name}
+              className="w-24 h-24 rounded-full object-cover border-[3px] border-pink-200 shadow-lg"
+            />
+          ) : (
+            <div className="w-24 h-24 rounded-full bg-pink-400/20 border-2 border-pink-300/60 text-pink-200 flex items-center justify-center shadow-inner">
+              <Crown className="w-10 h-10" />
+            </div>
+          )}
+
+          {isAdminMode && (
+            <button
+              onClick={() => triggerQuickPhotoUpload(staff)}
+              disabled={isSaving || isUploadingThis}
+              type="button"
+              title="เปลี่ยนรูปโปรไฟล์"
+              className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-amber-500 hover:bg-amber-400 text-white shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
+            >
+              {isUploadingThis ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Camera className="w-3.5 h-3.5" />
+              )}
+            </button>
+          )}
+        </div>
+
+        <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-heading font-semibold bg-pink-200 text-purple-950 mb-2">
+          <Sparkles className="w-3 h-3" />
+          ผู้บริหารสถานศึกษา
+        </span>
+        <h3 className="font-heading text-xl font-bold text-white">
+          {staff.full_name}
+        </h3>
+        <p className="text-sm text-pink-100 mt-1">{staff.position}</p>
+        {staff.department && (
+          <p className="text-xs text-purple-200/90 mt-0.5">{staff.department}</p>
+        )}
+      </div>
+    );
+  };
+
+  const renderStaffCard = (staff: HubStaff) => {
+    const style = GROUP_STYLES[staff.staff_group] || GROUP_STYLES["ประถมศึกษา"];
+    const isUploadingThis = quickUploadingId === staff.id;
+
+    return (
+      <div
+        key={staff.id}
+        className={`hover-lift relative bg-white rounded-3xl p-5 border shadow-sm flex flex-col items-center text-center transition-all ${style.border}`}
+      >
+        {isAdminMode && (
+          <div className="absolute top-3 right-3 flex items-center gap-1">
+            <button
+              onClick={() => openEditModal(staff)}
+              type="button"
+              title="แก้ไขข้อมูลบุคลากร"
+              className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onDeleteStaff(staff)}
+              type="button"
+              title="ลบออกจากทำเนียบ"
+              className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Circular Portrait Avatar + 1-Click Camera Button */}
+        <div className="relative w-20 h-20 mb-3">
+          {staff.photo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={staff.photo_url}
+              alt={staff.full_name}
+              className={`w-20 h-20 rounded-full object-cover shadow-md border-2 ${style.ring}`}
+            />
+          ) : (
+            <div
+              className={`w-20 h-20 rounded-full bg-gradient-to-br ${style.avatarBg} shadow-md flex items-center justify-center`}
+            >
+              <span className="font-heading text-lg font-bold">
+                {getInitialLabel(staff.full_name)}
+              </span>
+            </div>
+          )}
+
+          {isAdminMode && (
+            <button
+              onClick={() => triggerQuickPhotoUpload(staff)}
+              disabled={isSaving || isUploadingThis}
+              type="button"
+              title={`เปลี่ยนรูปโปรไฟล์ ${staff.full_name}`}
+              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-amber-500 hover:bg-amber-400 text-white shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
+            >
+              {isUploadingThis ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Camera className="w-3.5 h-3.5" />
+              )}
+            </button>
+          )}
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-semibold border mb-1.5 ${style.badge}`}
+        >
+          {staff.department || staff.staff_group}
+        </span>
+
+        <h3 className="font-heading text-base font-bold text-slate-900 leading-snug">
+          {staff.full_name}
+        </h3>
+
+        <p className="text-xs font-medium text-purple-700 mt-1">
+          {staff.position}
+        </p>
+
+        {staff.subjects && (
+          <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">
+            {staff.subjects}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <section
       id="staff"
       className="bg-gradient-to-b from-white via-purple-50/40 to-white border-t border-purple-100/80 py-14 sm:py-20"
     >
+      {/* Hidden input for 1-click avatar change */}
+      <input
+        ref={quickPhotoInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleQuickPhotoChange}
+        className="hidden"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -352,7 +596,7 @@ export function StaffSection({
         </div>
 
         {/* Filter Pills & Search Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-9">
           <div className="flex flex-wrap items-center gap-2">
             {STAFF_GROUPS.map((group) => {
               const active = selectedGroup === group;
@@ -403,8 +647,57 @@ export function StaffSection({
           </div>
         </div>
 
-        {/* Staff Cards Grid */}
-        {filteredStaff.length === 0 ? (
+        {/* Staircase Org-Chart View (1 -> 2 -> 3 -> 4 -> Support) */}
+        {showStaircase ? (
+          <div className="space-y-1">
+            {/* Tier 1: Director (1) */}
+            {staircaseTiers.directors.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-4">
+                {staircaseTiers.directors.map(renderDirectorCard)}
+              </div>
+            )}
+
+            {/* Tier 2: Early Childhood (2) */}
+            {staircaseTiers.earlyChildhood.length > 0 && (
+              <div>
+                <TierConnector label="ระดับปฐมวัย (อนุบาล 1 – 3)" />
+                <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  {staircaseTiers.earlyChildhood.map(renderStaffCard)}
+                </div>
+              </div>
+            )}
+
+            {/* Tier 3: Lower Primary (3) */}
+            {staircaseTiers.lowerPrimary.length > 0 && (
+              <div>
+                <TierConnector label="ระดับประถมศึกษาตอนต้น (ป.1 – ป.3)" />
+                <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                  {staircaseTiers.lowerPrimary.map(renderStaffCard)}
+                </div>
+              </div>
+            )}
+
+            {/* Tier 4: Upper Primary (4) */}
+            {staircaseTiers.upperPrimary.length > 0 && (
+              <div>
+                <TierConnector label="ระดับประถมศึกษาตอนปลาย (ป.4 – ป.6)" />
+                <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                  {staircaseTiers.upperPrimary.map(renderStaffCard)}
+                </div>
+              </div>
+            )}
+
+            {/* Tier 5: Support Staff (if any) */}
+            {staircaseTiers.support.length > 0 && (
+              <div>
+                <TierConnector label="บุคลากรสนับสนุนและพี่เลี้ยง" />
+                <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                  {staircaseTiers.support.map(renderStaffCard)}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : filteredStaff.length === 0 ? (
           <div className="rounded-3xl border-2 border-dashed border-purple-200 bg-white p-10 text-center">
             <p className="text-slate-500 text-sm">
               ไม่พบรายชื่อครูหรือบุคลากรที่ตรงกับเงื่อนไขการค้นหา
@@ -412,102 +705,11 @@ export function StaffSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-            {filteredStaff.map((staff) => {
-              const style =
-                GROUP_STYLES[staff.staff_group] || GROUP_STYLES["ประถมศึกษา"];
-              const isDirector = staff.staff_group === "ผู้บริหาร";
-
-              return (
-                <div
-                  key={staff.id}
-                  className={`hover-lift relative bg-white rounded-3xl p-5 border shadow-sm flex flex-col transition-all ${style.border} ${
-                    isDirector
-                      ? "bg-gradient-to-b from-pink-50/40 via-white to-purple-50/30"
-                      : ""
-                  }`}
-                >
-                  {/* Admin Controls */}
-                  {isAdminMode && (
-                    <div className="absolute top-3 right-3 flex items-center gap-1">
-                      <button
-                        onClick={() => openEditModal(staff)}
-                        type="button"
-                        title="แก้ไขข้อมูลบุคลากร"
-                        className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => onDeleteStaff(staff)}
-                        type="button"
-                        title="ลบออกจากทำเนียบ"
-                        className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Avatar + Group Badge */}
-                  <div className="flex items-center gap-3.5 mb-3.5">
-                    {staff.photo_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={staff.photo_url}
-                        alt={staff.full_name}
-                        className="w-14 h-14 rounded-2xl object-cover border-2 border-purple-100 shadow-sm flex-shrink-0"
-                      />
-                    ) : (
-                      <div
-                        className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${style.avatarBg} shadow-sm flex flex-col items-center justify-center flex-shrink-0`}
-                      >
-                        {isDirector ? (
-                          <Crown className="w-6 h-6 text-pink-200" />
-                        ) : (
-                          <span className="font-heading text-base font-bold">
-                            {getInitialLabel(staff.full_name)}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="min-w-0 pr-6">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-semibold border ${style.badge}`}
-                      >
-                        {isDirector && <Sparkles className="w-2.5 h-2.5" />}
-                        {staff.staff_group}
-                      </span>
-                      <h3 className="font-heading text-sm sm:text-base font-bold text-slate-900 leading-snug mt-1">
-                        {staff.full_name}
-                      </h3>
-                    </div>
-                  </div>
-
-                  {/* Details */}
-                  <div className="space-y-1.5 text-xs text-slate-600 flex-grow">
-                    <div className="flex items-start gap-2">
-                      <User className="w-3.5 h-3.5 text-purple-500 mt-0.5 flex-shrink-0" />
-                      <span className="font-medium text-slate-700">
-                        {staff.position}
-                      </span>
-                    </div>
-                    {staff.department && (
-                      <div className="flex items-start gap-2">
-                        <GraduationCap className="w-3.5 h-3.5 text-pink-500 mt-0.5 flex-shrink-0" />
-                        <span>{staff.department}</span>
-                      </div>
-                    )}
-                    {staff.subjects && (
-                      <div className="flex items-start gap-2">
-                        <BookOpen className="w-3.5 h-3.5 text-indigo-500 mt-0.5 flex-shrink-0" />
-                        <span className="text-slate-500">{staff.subjects}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            {filteredStaff.map((staff) =>
+              staff.staff_group === "ผู้บริหาร"
+                ? renderDirectorCard(staff)
+                : renderStaffCard(staff)
+            )}
           </div>
         )}
       </div>
@@ -553,11 +755,15 @@ export function StaffSection({
                     <img
                       src={photoUrl}
                       alt="รูปโปรไฟล์"
-                      className="w-16 h-16 rounded-2xl object-cover border border-purple-200"
+                      className="w-16 h-16 rounded-full object-cover border-2 border-purple-200"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center font-heading font-bold">
-                      {fullName ? getInitialLabel(fullName) : <User className="w-6 h-6" />}
+                    <div className="w-16 h-16 rounded-full bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center font-heading font-bold">
+                      {fullName ? (
+                        getInitialLabel(fullName)
+                      ) : (
+                        <User className="w-6 h-6" />
+                      )}
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-2">

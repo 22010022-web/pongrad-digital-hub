@@ -9,6 +9,7 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type {
+  BoardPhotosMap,
   HeroBackgroundConfig,
   HubProject,
   HubSlide,
@@ -25,6 +26,7 @@ export default async function HomePage() {
   let initialStaff: HubStaff[] = DEFAULT_STAFF;
   let initialHeroBg: HeroBackgroundConfig = DEFAULT_HERO_BACKGROUND;
   let initialStudentStats: StudentStats = DEFAULT_STUDENT_STATS;
+  let initialBoardPhotos: BoardPhotosMap = {};
   let initialAdminEmail: string | null = null;
   let initialVisitorCount: number | null = null;
 
@@ -61,7 +63,7 @@ export default async function HomePage() {
           supabase
             .from("site_settings")
             .select("key, value")
-            .in("key", ["hero_background", "student_stats"]),
+            .in("key", ["hero_background", "student_stats", "board_photos"]),
           supabase
             .from("hub_staff")
             .select("*")
@@ -126,6 +128,16 @@ export default async function HomePage() {
                   : DEFAULT_STUDENT_STATS.academic_year,
             };
           }
+
+          const boardPhotosRow = settingsRows.find(
+            (r) => r.key === "board_photos"
+          );
+          if (
+            boardPhotosRow?.value &&
+            typeof boardPhotosRow.value === "object"
+          ) {
+            initialBoardPhotos = boardPhotosRow.value as BoardPhotosMap;
+          }
         }
         initialAdminEmail = authData.user?.email ?? null;
         if (
@@ -152,6 +164,7 @@ export default async function HomePage() {
       initialStaff={initialStaff}
       initialHeroBg={initialHeroBg}
       initialStudentStats={initialStudentStats}
+      initialBoardPhotos={initialBoardPhotos}
       initialAdminEmail={initialAdminEmail}
       initialVisitorCount={initialVisitorCount}
       supabaseEnabled={supabaseEnabled}

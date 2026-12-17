@@ -1,45 +1,102 @@
+"use client";
+
+import { useRef, useState } from "react";
 import {
   Award,
   Building2,
+  Camera,
   Crown,
   FileSignature,
   GraduationCap,
   HeartHandshake,
   Home,
   Landmark,
+  Loader2,
   Sun,
+  Trash2,
   Users,
 } from "lucide-react";
 import { BOARD_MEMBERS } from "@/data/schoolData";
-import type { BoardMember } from "@/types/hub";
+import { compressAvatarToDataUrl } from "@/lib/imageUtils";
+import type { BoardMember, BoardPhotosMap } from "@/types/hub";
+
+interface BoardSectionProps {
+  boardPhotos: BoardPhotosMap;
+  isAdminMode: boolean;
+  isSaving: boolean;
+  onUpdateBoardPhoto: (memberNo: number, photoUrl: string) => Promise<void>;
+}
 
 function BoardMemberIcon({ icon }: { icon: BoardMember["icon"] }) {
   switch (icon) {
     case "graduation-cap":
-      return <GraduationCap className="w-5 h-5" />;
+      return <GraduationCap className="w-6 h-6" />;
     case "building-2":
-      return <Building2 className="w-5 h-5" />;
+      return <Building2 className="w-6 h-6" />;
     case "landmark":
-      return <Landmark className="w-5 h-5" />;
+      return <Landmark className="w-6 h-6" />;
     case "award":
-      return <Award className="w-5 h-5" />;
+      return <Award className="w-6 h-6" />;
     case "heart-handshake":
-      return <HeartHandshake className="w-5 h-5" />;
+      return <HeartHandshake className="w-6 h-6" />;
     case "home":
-      return <Home className="w-5 h-5" />;
+      return <Home className="w-6 h-6" />;
     case "sun":
-      return <Sun className="w-5 h-5" />;
+      return <Sun className="w-6 h-6" />;
     case "file-signature":
-      return <FileSignature className="w-5 h-5" />;
+      return <FileSignature className="w-6 h-6" />;
   }
 }
 
-export function BoardSection() {
+export function BoardSection({
+  boardPhotos,
+  isAdminMode,
+  isSaving,
+  onUpdateBoardPhoto,
+}: BoardSectionProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [targetMemberNo, setTargetMemberNo] = useState<number | null>(null);
+  const [uploadingNo, setUploadingNo] = useState<number | null>(null);
+
+  const triggerUpload = (memberNo: number) => {
+    setTargetMemberNo(memberNo);
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const memberNo = targetMemberNo;
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!file || memberNo === null || !file.type.startsWith("image/")) return;
+
+    setUploadingNo(memberNo);
+    try {
+      const compressed = await compressAvatarToDataUrl(file, 400);
+      await onUpdateBoardPhoto(memberNo, compressed);
+    } catch {
+      // ignore invalid image
+    } finally {
+      setUploadingNo(null);
+      setTargetMemberNo(null);
+    }
+  };
+
+  const chairmanPhoto = boardPhotos["1"] || "";
+
   return (
     <section
       id="board"
       className="bg-gradient-to-b from-purple-50/50 to-white border-t border-purple-100/80 py-14 sm:py-20"
     >
+      {/* Hidden shared file input for quick avatar upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-heading font-semibold bg-pink-50 text-pink-700 border border-pink-200 mb-2">
@@ -51,15 +108,61 @@ export function BoardSection() {
           </h2>
           <p className="text-slate-500 text-sm sm:text-base mt-2">
             โรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร) ชุดปัจจุบัน จำนวน 9 ท่าน
+            {isAdminMode && (
+              <span className="block text-xs text-amber-700 font-medium mt-1">
+                โหมดแอดมิน: คลิกไอคอนกล้องที่รูปโปรไฟล์เพื่อเปลี่ยนรูปของแต่ละท่านได้ทันที
+              </span>
+            )}
           </p>
         </div>
 
-        {/* Chairman Highlight Card (Top of Org Chart) */}
+        {/* Chairman Highlight Card (Top of Org Chart — #1) */}
         <div className="max-w-md mx-auto mb-8">
           <div className="hover-lift relative rounded-3xl bg-gradient-to-br from-purple-900 via-purple-800 to-pink-700 p-6 text-center text-white shadow-xl shadow-purple-900/20 border-2 border-pink-300">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-pink-400/20 border border-pink-300/60 text-pink-200 flex items-center justify-center mb-3">
-              <Crown className="w-7 h-7" />
+            <div className="relative w-24 h-24 mx-auto mb-3.5">
+              {chairmanPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={chairmanPhoto}
+                  alt="นายธีระ วงษ์เจริญ"
+                  className="w-24 h-24 rounded-full object-cover border-[3px] border-pink-200 shadow-lg"
+                />
+              ) : (
+                <div className="w-24 h-24 rounded-full bg-pink-400/20 border-2 border-pink-300/60 text-pink-200 flex items-center justify-center shadow-inner">
+                  <Crown className="w-10 h-10" />
+                </div>
+              )}
+
+              {isAdminMode && (
+                <div className="absolute -bottom-1 -right-1 flex items-center gap-1">
+                  <button
+                    onClick={() => triggerUpload(1)}
+                    disabled={isSaving || uploadingNo === 1}
+                    type="button"
+                    title="เปลี่ยนรูปโปรไฟล์ประธานกรรมการ"
+                    className="w-8 h-8 rounded-full bg-amber-500 hover:bg-amber-400 text-white shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
+                  >
+                    {uploadingNo === 1 ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Camera className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                  {chairmanPhoto && (
+                    <button
+                      onClick={() => void onUpdateBoardPhoto(1, "")}
+                      disabled={isSaving}
+                      type="button"
+                      title="ลบรูปโปรไฟล์"
+                      className="w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-500 text-white shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
+
             <span className="inline-block px-3 py-0.5 rounded-full text-xs font-heading font-semibold bg-pink-200 text-purple-950 mb-2">
               ประธานกรรมการ
             </span>
@@ -74,39 +177,87 @@ export function BoardSection() {
 
         {/* Remaining 8 Board Members Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {BOARD_MEMBERS.map((m) => (
-            <div
-              key={m.no}
-              className={`hover-lift bg-white rounded-3xl p-5 border shadow-sm flex flex-col items-center text-center ${
-                m.isSecretary
-                  ? "border-purple-300 ring-1 ring-purple-200 bg-purple-50/30"
-                  : "border-slate-200/90"
-              }`}
-            >
+          {BOARD_MEMBERS.map((m) => {
+            const memberPhoto = boardPhotos[String(m.no)] || "";
+            const isUploadingThis = uploadingNo === m.no;
+
+            return (
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3 ${
+                key={m.no}
+                className={`hover-lift bg-white rounded-3xl p-5 border shadow-sm flex flex-col items-center text-center ${
                   m.isSecretary
-                    ? "bg-purple-700 text-pink-200"
-                    : "bg-purple-50 text-purple-700 border border-purple-100"
+                    ? "border-purple-300 ring-1 ring-purple-200 bg-purple-50/30"
+                    : "border-slate-200/90"
                 }`}
               >
-                <BoardMemberIcon icon={m.icon} />
+                <div className="relative w-20 h-20 mb-3">
+                  {memberPhoto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={memberPhoto}
+                      alt={m.name}
+                      className={`w-20 h-20 rounded-full object-cover shadow-md border-2 ${
+                        m.isSecretary ? "border-purple-400" : "border-pink-200"
+                      }`}
+                    />
+                  ) : (
+                    <div
+                      className={`w-20 h-20 rounded-full flex items-center justify-center ${
+                        m.isSecretary
+                          ? "bg-purple-700 text-pink-200 shadow-sm"
+                          : "bg-purple-50 text-purple-700 border border-purple-100"
+                      }`}
+                    >
+                      <BoardMemberIcon icon={m.icon} />
+                    </div>
+                  )}
+
+                  {isAdminMode && (
+                    <div className="absolute -bottom-1 -right-1 flex items-center gap-1">
+                      <button
+                        onClick={() => triggerUpload(m.no)}
+                        disabled={isSaving || isUploadingThis}
+                        type="button"
+                        title={`เปลี่ยนรูปโปรไฟล์ ${m.name}`}
+                        className="w-7 h-7 rounded-full bg-amber-500 hover:bg-amber-400 text-white shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
+                      >
+                        {isUploadingThis ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Camera className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      {memberPhoto && (
+                        <button
+                          onClick={() => void onUpdateBoardPhoto(m.no, "")}
+                          disabled={isSaving}
+                          type="button"
+                          title="ลบรูปโปรไฟล์"
+                          className="w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <span
+                  className={`text-[11px] font-heading font-semibold px-2.5 py-0.5 rounded-full mb-2 ${
+                    m.isSecretary
+                      ? "bg-pink-100 text-pink-800 border border-pink-300"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {m.role}
+                </span>
+                <h4 className="font-heading font-bold text-slate-800 text-base">
+                  {m.name}
+                </h4>
+                <p className="text-xs text-slate-500 mt-1">{m.type}</p>
               </div>
-              <span
-                className={`text-[11px] font-heading font-semibold px-2.5 py-0.5 rounded-full mb-2 ${
-                  m.isSecretary
-                    ? "bg-pink-100 text-pink-800 border border-pink-300"
-                    : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {m.role}
-              </span>
-              <h4 className="font-heading font-bold text-slate-800 text-base">
-                {m.name}
-              </h4>
-              <p className="text-xs text-slate-500 mt-1">{m.type}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

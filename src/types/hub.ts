@@ -73,7 +73,10 @@ export interface BoardMember {
     | "sun"
     | "file-signature";
   isSecretary?: boolean;
+  photo_url?: string;
 }
+
+export type BoardPhotosMap = Record<string, string>;
 
 export interface HubSlide {
   id: string;
