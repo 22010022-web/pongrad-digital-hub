@@ -136,74 +136,225 @@ html.dark .liquid-glass {
     inset 0 -1px 1px rgba(236, 72, 153, 0.16);
 }
 
-/* Global Dark-Mode Liquid Glass Harmonization for Sections & Cards */
+/* Global Dark-Mode Liquid Glass Harmonization for All Sections, Cards, Tables & Modals */
 html.dark main section {
   background: transparent !important;
   border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
+/* Light cards & light-tinted gradients -> Liquid Glass Dark surface */
 html.dark main .bg-white,
-html.dark main .bg-white\/95 {
+html.dark main .bg-white\/95,
+html.dark main .bg-white\/90,
+html.dark main .bg-slate-50,
+html.dark main .bg-purple-50\/30,
+html.dark main .bg-purple-50\/40,
+html.dark main .bg-purple-50\/70,
+html.dark main .bg-pink-50\/70,
+html.dark main [class*="from-pink-50"],
+html.dark main [class*="from-emerald-50"],
+html.dark main [class*="from-rose-50"],
+html.dark main [class*="from-blue-50"],
+html.dark main [class*="from-purple-50"],
+html.dark main [class*="from-amber-50"],
+html.dark main [class*="from-slate-50"] {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.04) 60%,
-    rgba(236, 72, 153, 0.07) 100%
+    rgba(28, 17, 52, 0.78) 0%,
+    rgba(19, 12, 38, 0.72) 60%,
+    rgba(48, 16, 58, 0.68) 100%
   ) !important;
   backdrop-filter: blur(20px) saturate(155%);
   -webkit-backdrop-filter: blur(20px) saturate(155%);
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34),
-    inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24) !important;
 }
 
+/* Badges, pills, and subtle tinted icon boxes in Dark Mode */
+html.dark main .bg-purple-50,
+html.dark main .bg-purple-50\/80,
+html.dark main .bg-purple-100,
+html.dark main .bg-pink-50,
+html.dark main .bg-pink-100,
+html.dark main .bg-slate-100,
+html.dark main .bg-amber-50,
+html.dark main .bg-amber-100,
+html.dark main .bg-sky-50,
+html.dark main .bg-sky-100,
+html.dark main .bg-emerald-50,
+html.dark main .bg-emerald-100,
+html.dark main .bg-rose-50,
+html.dark main .bg-rose-100,
+html.dark main .bg-blue-50,
+html.dark main .bg-blue-100,
+html.dark main .bg-indigo-50,
+html.dark main .bg-indigo-100 {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Primary headings & body text in Dark Mode */
 html.dark main .text-slate-900,
 html.dark main .text-slate-800,
 html.dark main .text-purple-950,
-html.dark main .text-purple-900 {
+html.dark main .text-purple-900,
+html.dark main .text-rose-950,
+html.dark main .text-blue-950,
+html.dark main .text-amber-900,
+html.dark main .text-sky-900 {
   color: #f8fafc !important;
 }
 
 html.dark main .text-slate-700,
 html.dark main .text-slate-600 {
-  color: rgba(241, 245, 249, 0.84) !important;
+  color: rgba(241, 245, 249, 0.86) !important;
 }
 
 html.dark main .text-slate-500,
 html.dark main .text-slate-400 {
-  color: rgba(226, 232, 240, 0.65) !important;
+  color: rgba(226, 232, 240, 0.7) !important;
 }
 
+/* Accent text colors boosted for high contrast on dark glass */
 html.dark main .text-purple-700,
 html.dark main .text-purple-800 {
   color: #e9d5ff !important;
 }
 
-html.dark main .bg-purple-50,
-html.dark main .bg-purple-50\/80,
-html.dark main .bg-pink-50,
-html.dark main .bg-slate-100,
-html.dark main .bg-amber-50,
-html.dark main .bg-sky-50,
-html.dark main .bg-emerald-50 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+html.dark main .text-pink-600,
+html.dark main .text-pink-700,
+html.dark main .text-pink-800 {
+  color: #fbcfe8 !important;
+}
+
+html.dark main .text-rose-600,
+html.dark main .text-rose-700,
+html.dark main .text-rose-800 {
+  color: #fecdd3 !important;
+}
+
+html.dark main .text-emerald-600,
+html.dark main .text-emerald-700,
+html.dark main .text-emerald-800 {
+  color: #a7f3d0 !important;
+}
+
+html.dark main .text-blue-600,
+html.dark main .text-blue-700,
+html.dark main .text-sky-600,
+html.dark main .text-sky-700 {
+  color: #bae6fd !important;
+}
+
+html.dark main .text-amber-600,
+html.dark main .text-amber-700,
+html.dark main .text-amber-800 {
+  color: #fde68a !important;
+}
+
+html.dark main .text-indigo-600,
+html.dark main .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+
+/* Keep solid white-pill buttons (e.g., on map overlay) legible */
+html.dark main a.bg-white\/90 {
+  color: #ffffff !important;
+}
+
+/* Borders & Dividers in Dark Mode */
+html.dark main .border-slate-100,
+html.dark main .border-slate-200,
+html.dark main .border-slate-200\/80,
+html.dark main .border-slate-200\/90,
+html.dark main .border-purple-100,
+html.dark main .border-purple-200,
+html.dark main .border-pink-200,
+html.dark main .border-rose-200,
+html.dark main .border-emerald-200,
+html.dark main .border-blue-200,
+html.dark main .border-amber-200 {
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 html.dark main input,
 html.dark main select,
 html.dark main textarea {
-  background-color: rgba(15, 10, 30, 0.72) !important;
+  background-color: rgba(15, 10, 30, 0.78) !important;
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html.dark main input::placeholder,
+html.dark main textarea::placeholder {
+  color: rgba(226, 232, 240, 0.5) !important;
 }
 
 html.dark main tr.hover\:bg-slate-50:hover {
-  background-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 html.dark main .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Admin Modals in Dark Mode (keep white modals readable too) */
+html.dark [role="dialog"] .bg-white {
+  background: linear-gradient(
+    135deg,
+    rgba(24, 15, 45, 0.96) 0%,
+    rgba(16, 10, 32, 0.96) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+}
+html.dark [role="dialog"] .text-slate-900,
+html.dark [role="dialog"] .text-slate-800,
+html.dark [role="dialog"] .text-slate-700,
+html.dark [role="dialog"] .text-purple-900 {
+  color: #f8fafc !important;
+}
+html.dark [role="dialog"] .text-slate-600,
+html.dark [role="dialog"] .text-slate-500 {
+  color: rgba(226, 232, 240, 0.75) !important;
+}
+html.dark [role="dialog"] input,
+html.dark [role="dialog"] select,
+html.dark [role="dialog"] textarea {
+  background-color: rgba(15, 10, 30, 0.8) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+html.dark [role="dialog"] .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html.dark [role="dialog"] .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+}
+
+/* LeftSidebar Dark Mode Legibility */
+html.dark aside .text-slate-700,
+html.dark aside .text-slate-600 {
+  color: rgba(248, 250, 252, 0.88) !important;
+}
+html.dark aside .text-slate-400 {
+  color: rgba(226, 232, 240, 0.6) !important;
+}
+html.dark aside .bg-purple-50,
+html.dark aside .bg-pink-50,
+html.dark aside .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html.dark aside .text-purple-700,
+html.dark aside .text-pink-700 {
+  color: #f5d0fe !important;
+}
+html.dark aside .bg-purple-100\/80 {
+  background-color: rgba(168, 85, 247, 0.25) !important;
+  color: #f5d0fe !important;
 }
 
 /* Hide scrollbars on horizontal tabs */
