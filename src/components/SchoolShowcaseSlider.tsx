@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,8 +13,10 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
+import { compressSlideImageToDataUrl } from "@/lib/imageUtils";
 import type { HubSlide } from "@/types/hub";
 
 export interface SlideFormValues {
@@ -54,6 +56,9 @@ export function SchoolShowcaseSlider({
   const [badge, setBadge] = useState("กิจกรรมโรงเรียน");
   const [imageUrl, setImageUrl] = useState("");
   const [sortOrder, setSortOrder] = useState(1);
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const safeIdx = slides.length > 0 ? activeIdx % slides.length : 0;
   const currentSlide = slides[safeIdx];
@@ -93,6 +98,7 @@ export function SchoolShowcaseSlider({
     setSubtitle("");
     setBadge("กิจกรรมโรงเรียน");
     setImageUrl("");
+    setUploadError(null);
     setSortOrder(
       slides.length > 0
         ? Math.max(...slides.map((s) => s.sort_order ?? 0)) + 1
@@ -107,12 +113,45 @@ export function SchoolShowcaseSlider({
     setSubtitle(slide.subtitle);
     setBadge(slide.badge || "กิจกรรมโรงเรียน");
     setImageUrl(slide.image_url);
+    setUploadError(null);
     setSortOrder(slide.sort_order ?? 1);
     setModalOpen(true);
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setUploadError("กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, WebP)");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setUploadError("ไฟล์รูปภาพต้องมีขนาดไม่เกิน 15 MB");
+      return;
+    }
+
+    setUploadError(null);
+    setIsUploadingFile(true);
+    try {
+      const compressed = await compressSlideImageToDataUrl(file);
+      setImageUrl(compressed);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "เกิดข้อผิดพลาดในการอัปโหลดรูปภาพ"
+      );
+    } finally {
+      setIsUploadingFile(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!imageUrl.trim()) {
+      setUploadError("กรุณาอัปโหลดรูปภาพจากเครื่อง หรือวางลิงก์รูปภาพ");
+      return;
+    }
     await onSaveSlide({
       id: editingSlide?.id,
       title: title.trim(),
@@ -444,16 +483,73 @@ export function SchoolShowcaseSlider({
               </div>
 
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                <div>
-                  <label className="block text-xs font-heading font-medium text-slate-700 mb-1">
-                    ลิงก์รูปภาพ (Image URL) *
+                {/* Slide Image Preview + Upload Button */}
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-heading font-medium text-slate-700">
+                    รูปภาพสไลด์ *
                   </label>
+
+                  {imageUrl.trim() && (
+                    <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-purple-200 bg-slate-100">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={imageUrl.trim()}
+                        alt="ตัวอย่างภาพสไลด์"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={isUploadingFile || isSaving}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-heading font-semibold text-white bg-purple-700 hover:bg-purple-800 shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      {isUploadingFile ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5 text-pink-200" />
+                      )}
+                      <span>อัปโหลดรูปจากเครื่อง</span>
+                    </button>
+                    {imageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setImageUrl("")}
+                        className="px-3 py-2 rounded-xl text-xs font-heading font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 cursor-pointer"
+                      >
+                        ลบรูป
+                      </button>
+                    )}
+                  </div>
+
+                  {uploadError && (
+                    <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                      {uploadError}
+                    </p>
+                  )}
+
                   <input
                     type="text"
-                    required
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://... หรือ /images/slides/..."
+                    value={imageUrl.startsWith("data:") ? "" : imageUrl}
+                    onChange={(e) => {
+                      setImageUrl(e.target.value);
+                      setUploadError(null);
+                    }}
+                    placeholder={
+                      imageUrl.startsWith("data:")
+                        ? "อัปโหลดรูปจากเครื่องแล้ว (หรือวางลิงก์ URL ใหม่เพื่อแทนที่)"
+                        : "หรือวางลิงก์รูปภาพ https://... หรือ /images/slides/..."
+                    }
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-700 focus:outline-none text-sm"
                   />
                 </div>
@@ -523,7 +619,7 @@ export function SchoolShowcaseSlider({
                   </button>
                   <button
                     type="submit"
-                    disabled={isSaving}
+                    disabled={isSaving || isUploadingFile}
                     className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-heading font-medium text-white bg-gradient-to-r from-purple-800 to-pink-600 hover:brightness-110 shadow-md disabled:opacity-60 cursor-pointer"
                   >
                     {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
