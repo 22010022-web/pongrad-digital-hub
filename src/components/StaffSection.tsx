@@ -682,10 +682,10 @@ export function StaffSection({
               </div>
             )}
 
-            {/* Tier 3: Support Staff (Special Ed Aide & Janitor) */}
+            {/* Tier 3: Support Staff (Clerk, Special Ed Aide & Janitor) */}
             {staircaseTiers.support.length > 0 && (
               <div>
-                <TierConnector label="บุคลากรสนับสนุน (ครูพี่เลี้ยงเด็กพิการ • นักการภารโรง)" />
+                <TierConnector label="บุคลากรสนับสนุน (ธุรการโรงเรียน • ครูพี่เลี้ยงเด็กพิการ • นักการภารโรง)" />
                 <div
                   className={`grid gap-4 sm:gap-5 ${getRowGridClass(
                     staircaseTiers.support.length
