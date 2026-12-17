@@ -122,6 +122,13 @@ export interface StudentStats {
   academic_year: string;
 }
 
+export interface SocialLinksConfig {
+  facebook: string;
+  youtube: string;
+  x: string;
+  tiktok: string;
+}
+
 export interface ToastItem {
   id: string;
   message: string;

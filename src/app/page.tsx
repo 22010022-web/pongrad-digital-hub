@@ -3,6 +3,7 @@ import {
   DEFAULT_HERO_BACKGROUND,
   DEFAULT_PROJECTS,
   DEFAULT_SLIDES,
+  DEFAULT_SOCIAL_LINKS,
   DEFAULT_STAFF,
   DEFAULT_STUDENT_STATS,
 } from "@/data/schoolData";
@@ -14,6 +15,7 @@ import type {
   HubProject,
   HubSlide,
   HubStaff,
+  SocialLinksConfig,
   StudentStats,
 } from "@/types/hub";
 
@@ -27,6 +29,7 @@ export default async function HomePage() {
   let initialHeroBg: HeroBackgroundConfig = DEFAULT_HERO_BACKGROUND;
   let initialStudentStats: StudentStats = DEFAULT_STUDENT_STATS;
   let initialBoardPhotos: BoardPhotosMap = {};
+  let initialSocialLinks: SocialLinksConfig = DEFAULT_SOCIAL_LINKS;
   let initialAdminEmail: string | null = null;
   let initialVisitorCount: number | null = null;
 
@@ -63,7 +66,12 @@ export default async function HomePage() {
           supabase
             .from("site_settings")
             .select("key, value")
-            .in("key", ["hero_background", "student_stats", "board_photos"]),
+            .in("key", [
+              "hero_background",
+              "student_stats",
+              "board_photos",
+              "social_links",
+            ]),
           supabase
             .from("hub_staff")
             .select("*")
@@ -138,6 +146,22 @@ export default async function HomePage() {
           ) {
             initialBoardPhotos = boardPhotosRow.value as BoardPhotosMap;
           }
+
+          const socialLinksRow = settingsRows.find(
+            (r) => r.key === "social_links"
+          );
+          if (
+            socialLinksRow?.value &&
+            typeof socialLinksRow.value === "object"
+          ) {
+            const val = socialLinksRow.value as Partial<SocialLinksConfig>;
+            initialSocialLinks = {
+              facebook: typeof val.facebook === "string" ? val.facebook : "",
+              youtube: typeof val.youtube === "string" ? val.youtube : "",
+              x: typeof val.x === "string" ? val.x : "",
+              tiktok: typeof val.tiktok === "string" ? val.tiktok : "",
+            };
+          }
         }
         initialAdminEmail = authData.user?.email ?? null;
         if (
@@ -165,6 +189,7 @@ export default async function HomePage() {
       initialHeroBg={initialHeroBg}
       initialStudentStats={initialStudentStats}
       initialBoardPhotos={initialBoardPhotos}
+      initialSocialLinks={initialSocialLinks}
       initialAdminEmail={initialAdminEmail}
       initialVisitorCount={initialVisitorCount}
       supabaseEnabled={supabaseEnabled}

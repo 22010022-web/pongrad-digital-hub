@@ -6,9 +6,17 @@ import type {
   HubSlide,
   HubStaff,
   ProjectColor,
+  SocialLinksConfig,
   StudentStats,
   TimelineItem,
 } from "@/types/hub";
+
+export const DEFAULT_SOCIAL_LINKS: SocialLinksConfig = {
+  facebook: "",
+  youtube: "",
+  x: "",
+  tiktok: "",
+};
 
 export const DEFAULT_HERO_BACKGROUND: HeroBackgroundConfig = {
   image_url: "/images/slides/slide-campus.jpg",

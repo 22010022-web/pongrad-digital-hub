@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Plus,
   RotateCcw,
+  Share2,
   Wrench,
 } from "lucide-react";
 import { DEFAULT_PROJECTS } from "@/data/schoolData";
@@ -17,6 +18,7 @@ import type {
   HubProject,
   HubSlide,
   HubStaff,
+  SocialLinksConfig,
   StudentStats,
   ToastItem,
 } from "@/types/hub";
@@ -26,6 +28,7 @@ import { BoardSection } from "./BoardSection";
 import { ConfirmModal } from "./ConfirmModal";
 import { DigitalHubSection } from "./DigitalHubSection";
 import { DirectorsSection } from "./DirectorsSection";
+import { FloatingSocialDock } from "./FloatingSocialDock";
 import { Footer } from "./Footer";
 import { HeroBgModal } from "./HeroBgModal";
 import { HeroSection } from "./HeroSection";
@@ -39,6 +42,7 @@ import {
   SchoolShowcaseSlider,
   type SlideFormValues,
 } from "./SchoolShowcaseSlider";
+import { SocialLinksModal } from "./SocialLinksModal";
 import { StaffSection, type StaffFormValues } from "./StaffSection";
 import { StudentStatsModal } from "./StudentStatsModal";
 import { ToastContainer } from "./ToastContainer";
@@ -49,6 +53,7 @@ const LOCAL_STAFF_KEY = "pongrad_official_hub_staff_v1";
 const LOCAL_HERO_BG_KEY = "pongrad_official_hub_hero_bg_v1";
 const LOCAL_STUDENT_STATS_KEY = "pongrad_official_hub_student_stats_v1";
 const LOCAL_BOARD_PHOTOS_KEY = "pongrad_official_hub_board_photos_v1";
+const LOCAL_SOCIAL_LINKS_KEY = "pongrad_official_hub_social_links_v1";
 const LOCAL_VISITS_KEY = "pongrad_hub_local_visits_v1";
 const SESSION_VISITED_KEY = "pongrad_hub_session_visited";
 
@@ -59,6 +64,7 @@ interface PongradHubClientProps {
   initialHeroBg: HeroBackgroundConfig;
   initialStudentStats: StudentStats;
   initialBoardPhotos: BoardPhotosMap;
+  initialSocialLinks: SocialLinksConfig;
   initialAdminEmail: string | null;
   initialVisitorCount: number | null;
   supabaseEnabled: boolean;
@@ -71,6 +77,7 @@ export function PongradHubClient({
   initialHeroBg,
   initialStudentStats,
   initialBoardPhotos,
+  initialSocialLinks,
   initialAdminEmail,
   initialVisitorCount,
   supabaseEnabled,
@@ -84,9 +91,12 @@ export function PongradHubClient({
     useState<StudentStats>(initialStudentStats);
   const [boardPhotos, setBoardPhotos] =
     useState<BoardPhotosMap>(initialBoardPhotos);
+  const [socialLinks, setSocialLinks] =
+    useState<SocialLinksConfig>(initialSocialLinks);
   const [heroBgModalOpen, setHeroBgModalOpen] = useState<boolean>(false);
   const [studentStatsModalOpen, setStudentStatsModalOpen] =
     useState<boolean>(false);
+  const [socialModalOpen, setSocialModalOpen] = useState<boolean>(false);
   const [visitorCount, setVisitorCount] = useState<number | null>(
     initialVisitorCount
   );
@@ -238,6 +248,27 @@ export function PongradHubClient({
           setBoardPhotos(parsedPhotos);
         }
       }
+      const savedSocial = localStorage.getItem(LOCAL_SOCIAL_LINKS_KEY);
+      if (savedSocial) {
+        const parsedSocial = JSON.parse(savedSocial) as Partial<SocialLinksConfig>;
+        if (parsedSocial && typeof parsedSocial === "object") {
+          setSocialLinks((prev) => ({
+            facebook:
+              typeof parsedSocial.facebook === "string"
+                ? parsedSocial.facebook
+                : prev.facebook,
+            youtube:
+              typeof parsedSocial.youtube === "string"
+                ? parsedSocial.youtube
+                : prev.youtube,
+            x: typeof parsedSocial.x === "string" ? parsedSocial.x : prev.x,
+            tiktok:
+              typeof parsedSocial.tiktok === "string"
+                ? parsedSocial.tiktok
+                : prev.tiktok,
+          }));
+        }
+      }
     } catch {
       // ignore localStorage errors
     }
@@ -373,6 +404,51 @@ export function PongradHubClient({
       localStorage.setItem(LOCAL_BOARD_PHOTOS_KEY, JSON.stringify(nextPhotos));
     } catch {
       // ignore
+    }
+  };
+
+  const persistLocalSocialLinks = (nextLinks: SocialLinksConfig) => {
+    try {
+      localStorage.setItem(LOCAL_SOCIAL_LINKS_KEY, JSON.stringify(nextLinks));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSaveSocialLinks = async (nextLinks: SocialLinksConfig) => {
+    setIsSaving(true);
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+
+        const { error } = await supabase.from("site_settings").upsert(
+          {
+            key: "social_links",
+            value: nextLinks,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" }
+        );
+        if (error) throw error;
+        setSocialLinks(nextLinks);
+        setSocialModalOpen(false);
+        showToast("บันทึกลิงก์โซเชียลโรงเรียนบนฐานข้อมูลเรียบร้อยแล้ว", "success");
+      } else {
+        setSocialLinks(nextLinks);
+        persistLocalSocialLinks(nextLinks);
+        setSocialModalOpen(false);
+        showToast("บันทึกลิงก์โซเชียลโรงเรียนเรียบร้อยแล้ว", "success");
+      }
+    } catch (err) {
+      console.error(err);
+      const detail =
+        err && typeof err === "object" && "message" in err
+          ? ` (${String((err as { message: unknown }).message)})`
+          : "";
+      showToast(`ไม่สามารถบันทึกลิงก์โซเชียลได้${detail}`, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -1071,6 +1147,13 @@ export function PongradHubClient({
                 <GraduationCap className="w-3.5 h-3.5 text-sky-700" /> จำนวนนักเรียน
               </button>
               <button
+                onClick={() => setSocialModalOpen(true)}
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-medium text-pink-950 bg-pink-100 hover:bg-pink-200 transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-pink-700" /> ลิงก์โซเชียล
+              </button>
+              <button
                 onClick={() => {
                   setEditingProject(null);
                   setProjectModalOpen(true);
@@ -1171,7 +1254,7 @@ export function PongradHubClient({
         </RevealOnScroll>
       </main>
 
-      <Footer visitorCount={visitorCount} />
+      <Footer visitorCount={visitorCount} socialLinks={socialLinks} />
         </div>
       </div>
 
@@ -1204,6 +1287,14 @@ export function PongradHubClient({
         onSave={handleSaveStudentStats}
       />
 
+      <SocialLinksModal
+        isOpen={socialModalOpen}
+        currentLinks={socialLinks}
+        isSaving={isSaving}
+        onClose={() => setSocialModalOpen(false)}
+        onSave={handleSaveSocialLinks}
+      />
+
       <ConfirmModal
         isOpen={confirmState.isOpen}
         title={confirmState.title}
@@ -1231,6 +1322,17 @@ export function PongradHubClient({
       />
 
       <ToastContainer toasts={toasts} />
+      <FloatingSocialDock
+        socialLinks={socialLinks}
+        isAdminMode={isAdminMode}
+        onEditLinks={() => setSocialModalOpen(true)}
+        onNotifyUnlinked={(platform) =>
+          showToast(
+            `ช่องทาง ${platform} ของโรงเรียนยังไม่ได้ผูก URL — เปิดโหมดแอดมินเพื่อเพิ่มลิงก์ได้เลยครับ`,
+            "info"
+          )
+        }
+      />
       <BackToTopButton />
     </div>
   );

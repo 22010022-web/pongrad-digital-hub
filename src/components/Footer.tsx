@@ -2,12 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUp, Code2, Coffee, Eye } from "lucide-react";
+import type { SocialLinksConfig } from "@/types/hub";
+import {
+  FacebookIcon,
+  TikTokIcon,
+  XIcon,
+  YouTubeIcon,
+} from "./FloatingSocialDock";
 
 interface FooterProps {
   visitorCount?: number | null;
+  socialLinks?: SocialLinksConfig;
 }
 
-export function Footer({ visitorCount = null }: FooterProps) {
+export function Footer({ visitorCount = null, socialLinks }: FooterProps) {
   const [buddhistYear, setBuddhistYear] = useState<number>(2569);
 
   useEffect(() => {
@@ -48,6 +56,54 @@ export function Footer({ visitorCount = null }: FooterProps) {
             <p className="text-xs text-pink-200 font-heading pt-1">
               คำขวัญ: “สามัคคี ทวีปัญญา รักษาสัตย์” • ปรัชญา: “สามคฺคี ปรมํ พลํ”
             </p>
+            {socialLinks &&
+              (socialLinks.facebook ||
+                socialLinks.youtube ||
+                socialLinks.x ||
+                socialLinks.tiktok) && (
+                <div className="flex flex-wrap items-center gap-2 pt-3">
+                  {socialLinks.facebook && (
+                    <a
+                      href={socialLinks.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-medium bg-white/10 hover:bg-[#1877F2] text-white border border-white/15 transition-colors"
+                    >
+                      <FacebookIcon className="w-3.5 h-3.5" /> Facebook
+                    </a>
+                  )}
+                  {socialLinks.youtube && (
+                    <a
+                      href={socialLinks.youtube}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-medium bg-white/10 hover:bg-[#FF0000] text-white border border-white/15 transition-colors"
+                    >
+                      <YouTubeIcon className="w-3.5 h-3.5" /> YouTube
+                    </a>
+                  )}
+                  {socialLinks.x && (
+                    <a
+                      href={socialLinks.x}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-medium bg-white/10 hover:bg-slate-900 text-white border border-white/15 transition-colors"
+                    >
+                      <XIcon className="w-3.5 h-3.5" /> X
+                    </a>
+                  )}
+                  {socialLinks.tiktok && (
+                    <a
+                      href={socialLinks.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-medium bg-white/10 hover:bg-pink-600 text-white border border-white/15 transition-colors"
+                    >
+                      <TikTokIcon className="w-3.5 h-3.5" /> TikTok
+                    </a>
+                  )}
+                </div>
+              )}
           </div>
 
           {/* Col 2: Quick Links */}
