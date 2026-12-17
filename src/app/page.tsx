@@ -1,8 +1,20 @@
 import { PongradHubClient } from "@/components/PongradHubClient";
-import { DEFAULT_PROJECTS, DEFAULT_SLIDES } from "@/data/schoolData";
+import {
+  DEFAULT_HERO_BACKGROUND,
+  DEFAULT_PROJECTS,
+  DEFAULT_SLIDES,
+  DEFAULT_STAFF,
+  DEFAULT_STUDENT_STATS,
+} from "@/data/schoolData";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import type { HubProject, HubSlide } from "@/types/hub";
+import type {
+  HeroBackgroundConfig,
+  HubProject,
+  HubSlide,
+  HubStaff,
+  StudentStats,
+} from "@/types/hub";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +22,9 @@ export default async function HomePage() {
   const supabaseEnabled = isSupabaseConfigured();
   let initialProjects: HubProject[] = DEFAULT_PROJECTS;
   let initialSlides: HubSlide[] = DEFAULT_SLIDES;
+  let initialStaff: HubStaff[] = DEFAULT_STAFF;
+  let initialHeroBg: HeroBackgroundConfig = DEFAULT_HERO_BACKGROUND;
+  let initialStudentStats: StudentStats = DEFAULT_STUDENT_STATS;
   let initialAdminEmail: string | null = null;
   let initialVisitorCount: number | null = null;
 
@@ -22,6 +37,8 @@ export default async function HomePage() {
           { data: authData },
           { data: statsRow, error: statsError },
           { data: slideRows, error: slideError },
+          { data: settingsRows, error: settingsError },
+          { data: staffRows, error: staffError },
         ] = await Promise.all([
           supabase
             .from("hub_projects")
@@ -41,6 +58,16 @@ export default async function HomePage() {
             .eq("is_active", true)
             .order("sort_order", { ascending: true })
             .order("created_at", { ascending: true }),
+          supabase
+            .from("site_settings")
+            .select("key, value")
+            .in("key", ["hero_background", "student_stats"]),
+          supabase
+            .from("hub_staff")
+            .select("*")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
         ]);
 
         if (!projectError && projectRows && projectRows.length > 0) {
@@ -48,6 +75,57 @@ export default async function HomePage() {
         }
         if (!slideError && slideRows && slideRows.length > 0) {
           initialSlides = slideRows as HubSlide[];
+        }
+        if (!staffError && staffRows && staffRows.length > 0) {
+          initialStaff = staffRows as HubStaff[];
+        }
+        if (!settingsError && settingsRows && settingsRows.length > 0) {
+          const heroRow = settingsRows.find((r) => r.key === "hero_background");
+          if (heroRow?.value && typeof heroRow.value === "object") {
+            const val = heroRow.value as Partial<HeroBackgroundConfig>;
+            initialHeroBg = {
+              image_url:
+                typeof val.image_url === "string"
+                  ? val.image_url
+                  : DEFAULT_HERO_BACKGROUND.image_url,
+              opacity:
+                typeof val.opacity === "number" && !Number.isNaN(val.opacity)
+                  ? val.opacity
+                  : DEFAULT_HERO_BACKGROUND.opacity,
+              position:
+                val.position === "top" ||
+                val.position === "bottom" ||
+                val.position === "center"
+                  ? val.position
+                  : DEFAULT_HERO_BACKGROUND.position,
+            };
+          }
+
+          const studentRow = settingsRows.find((r) => r.key === "student_stats");
+          if (studentRow?.value && typeof studentRow.value === "object") {
+            const val = studentRow.value as Partial<StudentStats>;
+            initialStudentStats = {
+              total_students:
+                typeof val.total_students === "number" &&
+                !Number.isNaN(val.total_students)
+                  ? val.total_students
+                  : DEFAULT_STUDENT_STATS.total_students,
+              kindergarten_count:
+                typeof val.kindergarten_count === "number" &&
+                !Number.isNaN(val.kindergarten_count)
+                  ? val.kindergarten_count
+                  : DEFAULT_STUDENT_STATS.kindergarten_count,
+              primary_count:
+                typeof val.primary_count === "number" &&
+                !Number.isNaN(val.primary_count)
+                  ? val.primary_count
+                  : DEFAULT_STUDENT_STATS.primary_count,
+              academic_year:
+                typeof val.academic_year === "string" && val.academic_year.trim()
+                  ? val.academic_year.trim()
+                  : DEFAULT_STUDENT_STATS.academic_year,
+            };
+          }
         }
         initialAdminEmail = authData.user?.email ?? null;
         if (
@@ -71,6 +149,9 @@ export default async function HomePage() {
     <PongradHubClient
       initialProjects={initialProjects}
       initialSlides={initialSlides}
+      initialStaff={initialStaff}
+      initialHeroBg={initialHeroBg}
+      initialStudentStats={initialStudentStats}
       initialAdminEmail={initialAdminEmail}
       initialVisitorCount={initialVisitorCount}
       supabaseEnabled={supabaseEnabled}

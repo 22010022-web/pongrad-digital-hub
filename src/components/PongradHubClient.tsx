@@ -1,16 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Database, Plus, RotateCcw, Wrench } from "lucide-react";
+import {
+  Database,
+  GraduationCap,
+  Image as ImageIcon,
+  Plus,
+  RotateCcw,
+  Wrench,
+} from "lucide-react";
 import { DEFAULT_PROJECTS } from "@/data/schoolData";
 import { createClient } from "@/lib/supabase/client";
-import type { HubProject, HubSlide, ToastItem } from "@/types/hub";
+import type {
+  HeroBackgroundConfig,
+  HubProject,
+  HubSlide,
+  HubStaff,
+  StudentStats,
+  ToastItem,
+} from "@/types/hub";
 import { AdminLoginModal } from "./AdminLoginModal";
 import { BoardSection } from "./BoardSection";
 import { ConfirmModal } from "./ConfirmModal";
 import { DigitalHubSection } from "./DigitalHubSection";
 import { DirectorsSection } from "./DirectorsSection";
 import { Footer } from "./Footer";
+import { HeroBgModal } from "./HeroBgModal";
 import { HeroSection } from "./HeroSection";
 import { HistorySection } from "./HistorySection";
 import { IdentitySection } from "./IdentitySection";
@@ -22,16 +37,24 @@ import {
   SchoolShowcaseSlider,
   type SlideFormValues,
 } from "./SchoolShowcaseSlider";
+import { StaffSection, type StaffFormValues } from "./StaffSection";
+import { StudentStatsModal } from "./StudentStatsModal";
 import { ToastContainer } from "./ToastContainer";
 
 const LOCAL_STORAGE_KEY = "pongrad_official_hub_projects_v3";
 const LOCAL_SLIDES_KEY = "pongrad_official_hub_slides_v1";
+const LOCAL_STAFF_KEY = "pongrad_official_hub_staff_v1";
+const LOCAL_HERO_BG_KEY = "pongrad_official_hub_hero_bg_v1";
+const LOCAL_STUDENT_STATS_KEY = "pongrad_official_hub_student_stats_v1";
 const LOCAL_VISITS_KEY = "pongrad_hub_local_visits_v1";
 const SESSION_VISITED_KEY = "pongrad_hub_session_visited";
 
 interface PongradHubClientProps {
   initialProjects: HubProject[];
   initialSlides: HubSlide[];
+  initialStaff: HubStaff[];
+  initialHeroBg: HeroBackgroundConfig;
+  initialStudentStats: StudentStats;
   initialAdminEmail: string | null;
   initialVisitorCount: number | null;
   supabaseEnabled: boolean;
@@ -40,12 +63,23 @@ interface PongradHubClientProps {
 export function PongradHubClient({
   initialProjects,
   initialSlides,
+  initialStaff,
+  initialHeroBg,
+  initialStudentStats,
   initialAdminEmail,
   initialVisitorCount,
   supabaseEnabled,
 }: PongradHubClientProps) {
   const [projects, setProjects] = useState<HubProject[]>(initialProjects);
   const [slides, setSlides] = useState<HubSlide[]>(initialSlides);
+  const [staffList, setStaffList] = useState<HubStaff[]>(initialStaff);
+  const [heroBackground, setHeroBackground] =
+    useState<HeroBackgroundConfig>(initialHeroBg);
+  const [studentStats, setStudentStats] =
+    useState<StudentStats>(initialStudentStats);
+  const [heroBgModalOpen, setHeroBgModalOpen] = useState<boolean>(false);
+  const [studentStatsModalOpen, setStudentStatsModalOpen] =
+    useState<boolean>(false);
   const [visitorCount, setVisitorCount] = useState<number | null>(
     initialVisitorCount
   );
@@ -107,6 +141,60 @@ export function PongradHubClient({
         const parsedSlides = JSON.parse(savedSlides);
         if (Array.isArray(parsedSlides) && parsedSlides.length > 0) {
           setSlides(parsedSlides);
+        }
+      }
+      const savedHeroBg = localStorage.getItem(LOCAL_HERO_BG_KEY);
+      if (savedHeroBg) {
+        const parsedBg = JSON.parse(savedHeroBg) as Partial<HeroBackgroundConfig>;
+        if (parsedBg && typeof parsedBg === "object") {
+          setHeroBackground((prev) => ({
+            image_url:
+              typeof parsedBg.image_url === "string"
+                ? parsedBg.image_url
+                : prev.image_url,
+            opacity:
+              typeof parsedBg.opacity === "number"
+                ? parsedBg.opacity
+                : prev.opacity,
+            position:
+              parsedBg.position === "top" ||
+              parsedBg.position === "bottom" ||
+              parsedBg.position === "center"
+                ? parsedBg.position
+                : prev.position,
+          }));
+        }
+      }
+      const savedStaff = localStorage.getItem(LOCAL_STAFF_KEY);
+      if (savedStaff) {
+        const parsedStaff = JSON.parse(savedStaff);
+        if (Array.isArray(parsedStaff) && parsedStaff.length > 0) {
+          setStaffList(parsedStaff);
+        }
+      }
+      const savedStudentStats = localStorage.getItem(LOCAL_STUDENT_STATS_KEY);
+      if (savedStudentStats) {
+        const parsedStats = JSON.parse(savedStudentStats) as Partial<StudentStats>;
+        if (parsedStats && typeof parsedStats === "object") {
+          setStudentStats((prev) => ({
+            total_students:
+              typeof parsedStats.total_students === "number"
+                ? parsedStats.total_students
+                : prev.total_students,
+            kindergarten_count:
+              typeof parsedStats.kindergarten_count === "number"
+                ? parsedStats.kindergarten_count
+                : prev.kindergarten_count,
+            primary_count:
+              typeof parsedStats.primary_count === "number"
+                ? parsedStats.primary_count
+                : prev.primary_count,
+            academic_year:
+              typeof parsedStats.academic_year === "string" &&
+              parsedStats.academic_year.trim()
+                ? parsedStats.academic_year.trim()
+                : prev.academic_year,
+          }));
         }
       }
     } catch {
@@ -212,6 +300,229 @@ export function PongradHubClient({
       localStorage.setItem(LOCAL_SLIDES_KEY, JSON.stringify(nextSlides));
     } catch {
       // ignore
+    }
+  };
+
+  const persistLocalHeroBg = (nextBg: HeroBackgroundConfig) => {
+    try {
+      localStorage.setItem(LOCAL_HERO_BG_KEY, JSON.stringify(nextBg));
+    } catch {
+      // ignore
+    }
+  };
+
+  const persistLocalStaff = (nextStaff: HubStaff[]) => {
+    try {
+      localStorage.setItem(LOCAL_STAFF_KEY, JSON.stringify(nextStaff));
+    } catch {
+      // ignore
+    }
+  };
+
+  const persistLocalStudentStats = (nextStats: StudentStats) => {
+    try {
+      localStorage.setItem(LOCAL_STUDENT_STATS_KEY, JSON.stringify(nextStats));
+    } catch {
+      // ignore
+    }
+  };
+
+  const refreshStaffFromSupabase = async () => {
+    const supabase = createClient();
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from("hub_staff")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (!error && data) {
+      setStaffList(data as HubStaff[]);
+    }
+  };
+
+  const handleSaveStaff = async (values: StaffFormValues) => {
+    setIsSaving(true);
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+
+        const payload = {
+          full_name: values.full_name,
+          short_name: values.short_name,
+          position: values.position,
+          department: values.department,
+          subjects: values.subjects,
+          staff_group: values.staff_group,
+          photo_url: values.photo_url,
+          sort_order: values.sort_order,
+          is_active: true,
+        };
+
+        if (values.id && !values.id.startsWith("staff-")) {
+          const { error } = await supabase
+            .from("hub_staff")
+            .update(payload)
+            .eq("id", values.id);
+          if (error) throw error;
+          showToast("อัปเดตข้อมูลบุคลากรบนฐานข้อมูลเรียบร้อยแล้ว", "success");
+        } else {
+          const { error } = await supabase.from("hub_staff").insert(payload);
+          if (error) throw error;
+          showToast("เพิ่มบุคลากรใหม่บนฐานข้อมูลเรียบร้อยแล้ว", "success");
+        }
+
+        await refreshStaffFromSupabase();
+      } else {
+        setStaffList((prev) => {
+          let next: HubStaff[];
+          if (values.id) {
+            next = prev.map((s) =>
+              s.id === values.id ? { ...s, ...values, id: values.id } : s
+            );
+            showToast("อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว", "success");
+          } else {
+            next = [
+              ...prev,
+              {
+                ...values,
+                id: `staff-${Date.now()}`,
+                is_active: true,
+              },
+            ];
+            showToast("เพิ่มบุคลากรใหม่เรียบร้อยแล้ว", "success");
+          }
+          next.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+          persistLocalStaff(next);
+          return next;
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(
+        "ไม่สามารถบันทึกข้อมูลบุคลากรได้ (กรุณารัน supabase/add_staff_and_students.sql บน Supabase ก่อน)",
+        "error"
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleAskDeleteStaff = (staff: HubStaff) => {
+    setConfirmState({
+      isOpen: true,
+      title: "ลบรายชื่อบุคลากร?",
+      message: `ต้องการลบ "${staff.full_name}" ออกจากทำเนียบครูและบุคลากรปัจจุบันใช่หรือไม่?`,
+      action: async () => {
+        setIsSaving(true);
+        try {
+          if (supabaseEnabled && !staff.id.startsWith("staff-")) {
+            const supabase = createClient();
+            if (!supabase) throw new Error("Supabase client unavailable");
+            const { error } = await supabase
+              .from("hub_staff")
+              .delete()
+              .eq("id", staff.id);
+            if (error) throw error;
+            await refreshStaffFromSupabase();
+          } else {
+            setStaffList((prev) => {
+              const next = prev.filter((s) => s.id !== staff.id);
+              persistLocalStaff(next);
+              return next;
+            });
+          }
+          showToast("ลบรายชื่อบุคลากรเรียบร้อยแล้ว", "success");
+        } catch (err) {
+          console.error(err);
+          showToast("ไม่สามารถลบข้อมูลบุคลากรได้ กรุณาลองใหม่อีกครั้ง", "error");
+        } finally {
+          setIsSaving(false);
+          setConfirmState((prev) => ({ ...prev, isOpen: false, action: null }));
+        }
+      },
+    });
+  };
+
+  const handleSaveStudentStats = async (nextStats: StudentStats) => {
+    setIsSaving(true);
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+
+        const { error } = await supabase.from("site_settings").upsert(
+          {
+            key: "student_stats",
+            value: nextStats,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" }
+        );
+        if (error) throw error;
+        setStudentStats(nextStats);
+        setStudentStatsModalOpen(false);
+        showToast("บันทึกจำนวนนักเรียนปัจจุบันบนฐานข้อมูลเรียบร้อยแล้ว", "success");
+      } else {
+        setStudentStats(nextStats);
+        persistLocalStudentStats(nextStats);
+        setStudentStatsModalOpen(false);
+        showToast("บันทึกจำนวนนักเรียนปัจจุบันเรียบร้อยแล้ว", "success");
+      }
+    } catch (err) {
+      console.error(err);
+      const detail =
+        err && typeof err === "object" && "message" in err
+          ? ` (${String((err as { message: unknown }).message)})`
+          : "";
+      showToast(
+        `ไม่สามารถบันทึกจำนวนนักเรียนได้${detail}`,
+        "error"
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveHeroBackground = async (nextConfig: HeroBackgroundConfig) => {
+    setIsSaving(true);
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+
+        const { error } = await supabase.from("site_settings").upsert(
+          {
+            key: "hero_background",
+            value: nextConfig,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" }
+        );
+        if (error) throw error;
+        setHeroBackground(nextConfig);
+        setHeroBgModalOpen(false);
+        showToast("บันทึกภาพพื้นหลังส่วนหัวเว็บบนฐานข้อมูลเรียบร้อยแล้ว", "success");
+      } else {
+        setHeroBackground(nextConfig);
+        persistLocalHeroBg(nextConfig);
+        setHeroBgModalOpen(false);
+        showToast("บันทึกภาพพื้นหลังส่วนหัวเว็บเรียบร้อยแล้ว", "success");
+      }
+    } catch (err) {
+      console.error(err);
+      const detail =
+        err && typeof err === "object" && "message" in err
+          ? ` (${String((err as { message: unknown }).message)})`
+          : "";
+      showToast(
+        `ไม่สามารถบันทึกภาพพื้นหลังได้${detail}`,
+        "error"
+      );
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -576,6 +887,8 @@ export function PongradHubClient({
       <div className="flex-1 min-w-0">
         <LeftSidebar
           projects={projects}
+          staffCount={staffList.length}
+          studentCount={studentStats.total_students}
           visitorCount={visitorCount}
           isAuthenticated={Boolean(adminEmail)}
           isAdminMode={isAdminMode}
@@ -598,7 +911,13 @@ export function PongradHubClient({
             <div className="lg:rounded-3xl overflow-hidden lg:shadow-lg lg:shadow-purple-950/10">
               <HeroSection
                 projectCount={projects.length}
+                staffCount={staffList.length}
+                studentStats={studentStats}
                 visitorCount={visitorCount}
+                heroBackground={heroBackground}
+                isAdminMode={isAdminMode}
+                onEditBackground={() => setHeroBgModalOpen(true)}
+                onEditStudentStats={() => setStudentStatsModalOpen(true)}
               />
             </div>
           </div>
@@ -625,7 +944,21 @@ export function PongradHubClient({
                 )}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setHeroBgModalOpen(true)}
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-medium text-amber-950 bg-amber-200/90 hover:bg-amber-300/90 transition-colors cursor-pointer"
+              >
+                <ImageIcon className="w-3.5 h-3.5 text-amber-800" /> ภาพพื้นหลัง Hero
+              </button>
+              <button
+                onClick={() => setStudentStatsModalOpen(true)}
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-medium text-sky-950 bg-sky-100 hover:bg-sky-200 transition-colors cursor-pointer"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-sky-700" /> จำนวนนักเรียน
+              </button>
               <button
                 onClick={() => {
                   setEditingProject(null);
@@ -706,6 +1039,18 @@ export function PongradHubClient({
         </RevealOnScroll>
 
         <RevealOnScroll>
+          <StaffSection
+            staffList={staffList}
+            studentStats={studentStats}
+            isAdminMode={isAdminMode}
+            isSaving={isSaving}
+            onSaveStaff={handleSaveStaff}
+            onDeleteStaff={handleAskDeleteStaff}
+            onEditStudentStats={() => setStudentStatsModalOpen(true)}
+          />
+        </RevealOnScroll>
+
+        <RevealOnScroll>
           <BoardSection />
         </RevealOnScroll>
       </main>
@@ -724,6 +1069,23 @@ export function PongradHubClient({
           setEditingProject(null);
         }}
         onSave={handleSaveProject}
+      />
+
+      <HeroBgModal
+        isOpen={heroBgModalOpen}
+        currentConfig={heroBackground}
+        slides={slides}
+        isSaving={isSaving}
+        onClose={() => setHeroBgModalOpen(false)}
+        onSave={handleSaveHeroBackground}
+      />
+
+      <StudentStatsModal
+        isOpen={studentStatsModalOpen}
+        currentStats={studentStats}
+        isSaving={isSaving}
+        onClose={() => setStudentStatsModalOpen(false)}
+        onSave={handleSaveStudentStats}
       />
 
       <ConfirmModal

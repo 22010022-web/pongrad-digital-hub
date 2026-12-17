@@ -85,6 +85,40 @@ export interface HubSlide {
   is_active?: boolean;
 }
 
+export type HeroBgPosition = "center" | "top" | "bottom";
+
+export interface HeroBackgroundConfig {
+  image_url: string;
+  opacity: number; // 0 to 0.65
+  position: HeroBgPosition;
+}
+
+export type StaffGroup =
+  | "ผู้บริหาร"
+  | "ปฐมวัย"
+  | "ประถมศึกษา"
+  | "บุคลากรสนับสนุน";
+
+export interface HubStaff {
+  id: string;
+  full_name: string;
+  short_name: string;
+  position: string;
+  department: string;
+  subjects: string;
+  staff_group: StaffGroup;
+  photo_url?: string;
+  sort_order: number;
+  is_active?: boolean;
+}
+
+export interface StudentStats {
+  total_students: number;
+  kindergarten_count: number;
+  primary_count: number;
+  academic_year: string;
+}
+
 export interface ToastItem {
   id: string;
   message: string;

@@ -10,6 +10,7 @@ import {
   Cpu,
   ExternalLink,
   Eye,
+  GraduationCap,
   Home,
   Images,
   LogIn,
@@ -29,6 +30,8 @@ import { ProjectIcon } from "./ProjectIcon";
 
 interface LeftSidebarProps {
   projects: HubProject[];
+  staffCount: number;
+  studentCount: number;
   visitorCount: number | null;
   isAuthenticated: boolean;
   isAdminMode: boolean;
@@ -52,6 +55,8 @@ interface NavItem {
 
 export function LeftSidebar({
   projects,
+  staffCount,
+  studentCount,
   visitorCount,
   isAuthenticated,
   isAdminMode,
@@ -113,6 +118,13 @@ export function LeftSidebar({
         badge: "17",
       },
       {
+        id: "staff",
+        label: "ทำเนียบครูและบุคลากร",
+        subtitle: `ครู ${staffCount} ท่าน • นักเรียน ${studentCount} คน`,
+        icon: GraduationCap,
+        badge: String(staffCount),
+      },
+      {
         id: "board",
         label: "คณะกรรมการสถานศึกษา",
         subtitle: "ชุดปัจจุบัน 9 ท่าน",
@@ -120,7 +132,7 @@ export function LeftSidebar({
         badge: "9",
       },
     ],
-    [projects.length]
+    [projects.length, staffCount, studentCount]
   );
 
   // Track active section + reading scroll progress
@@ -132,6 +144,7 @@ export function LeftSidebar({
       "digital-hub",
       "history",
       "directors",
+      "staff",
       "board",
     ];
     const elements = ids

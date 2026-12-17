@@ -3,29 +3,83 @@ import {
   BookOpen,
   Cpu,
   Eye,
+  GraduationCap,
+  Image as ImageIcon,
   Landmark,
   LayoutGrid,
+  Pencil,
   Sparkles,
   Sun,
   Users,
 } from "lucide-react";
+import type { HeroBackgroundConfig, StudentStats } from "@/types/hub";
 import { AnimatedCounter } from "./AnimatedCounter";
 
 interface HeroSectionProps {
   projectCount: number;
+  staffCount: number;
+  studentStats: StudentStats;
   visitorCount: number | null;
+  heroBackground: HeroBackgroundConfig;
+  isAdminMode: boolean;
+  onEditBackground: () => void;
+  onEditStudentStats: () => void;
 }
 
-export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
+export function HeroSection({
+  projectCount,
+  staffCount,
+  studentStats,
+  visitorCount,
+  heroBackground,
+  isAdminMode,
+  onEditBackground,
+  onEditStudentStats,
+}: HeroSectionProps) {
+  const hasBgImage =
+    Boolean(heroBackground.image_url?.trim()) && heroBackground.opacity > 0;
+
   return (
     <section
       id="top"
       className="relative overflow-hidden bg-gradient-to-br from-purple-950 via-purple-800 to-pink-700 text-white"
     >
+      {/* Faint School Background Image */}
+      {hasBgImage && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroBackground.image_url}
+            alt="ภาพบรรยากาศพื้นหลังโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)"
+            style={{
+              opacity: heroBackground.opacity,
+              objectPosition: heroBackground.position || "center",
+            }}
+            className="w-full h-full object-cover scale-[1.02] transition-opacity duration-500"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-purple-950/35 via-purple-900/20 to-purple-950/45" />
+        </div>
+      )}
+
       <div className="absolute inset-0 hero-pattern pointer-events-none" />
       <div className="absolute -top-28 -right-28 w-80 h-80 bg-pink-500/30 rounded-full blur-3xl pointer-events-none animate-float-slow" />
       <div className="absolute -bottom-28 -left-28 w-96 h-96 bg-purple-400/30 rounded-full blur-3xl pointer-events-none animate-float-delayed" />
       <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-fuchsia-400/15 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+
+      {/* Admin Edit Background Button */}
+      {isAdminMode && (
+        <div className="absolute top-4 right-4 z-20">
+          <button
+            onClick={onEditBackground}
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-heading font-semibold text-white bg-amber-500/90 hover:bg-amber-500 backdrop-blur-md border border-amber-300/60 shadow-lg transition-all active:scale-95 cursor-pointer"
+            title="เปลี่ยนภาพพื้นหลังส่วนหัวเว็บ"
+          >
+            <ImageIcon className="w-4 h-4" />
+            <span>เปลี่ยนภาพพื้นหลัง</span>
+          </button>
+        </div>
+      )}
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
@@ -100,9 +154,12 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
             </a>
           </div>
 
-          {/* 4 Highlight Stat Cards */}
-          <div className="mt-10 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
-            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+          {/* 5 Highlight Stat Cards */}
+          <div className="mt-10 sm:mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 w-full">
+            <a
+              href="#history"
+              className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors"
+            >
               <div className="w-9 h-9 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2">
                 <Landmark className="w-5 h-5" />
               </div>
@@ -112,9 +169,51 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
               <p className="text-xs text-purple-100/90 mt-0.5">
                 ปีที่ก่อตั้งโรงเรียน
               </p>
+            </a>
+
+            <div className="relative glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-sky-300/70 transition-colors">
+              {isAdminMode && (
+                <button
+                  onClick={onEditStudentStats}
+                  type="button"
+                  title="แก้ไขจำนวนนักเรียนปัจจุบัน"
+                  className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-amber-500/90 hover:bg-amber-500 text-white shadow cursor-pointer"
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+              )}
+              <a href="#staff" className="block">
+                <div className="w-9 h-9 mx-auto rounded-xl bg-sky-500/25 text-sky-200 flex items-center justify-center mb-2">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <p className="font-heading text-xl sm:text-2xl font-bold text-sky-200">
+                  <AnimatedCounter value={studentStats.total_students} /> คน
+                </p>
+                <p className="text-xs text-purple-100/90 mt-0.5">
+                  นักเรียนปัจจุบัน (ปี {studentStats.academic_year})
+                </p>
+              </a>
             </div>
 
-            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+            <a
+              href="#staff"
+              className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors"
+            >
+              <div className="w-9 h-9 mx-auto rounded-xl bg-amber-500/20 text-amber-200 flex items-center justify-center mb-2">
+                <Users className="w-5 h-5" />
+              </div>
+              <p className="font-heading text-xl sm:text-2xl font-bold text-white">
+                <AnimatedCounter value={staffCount} /> ท่าน
+              </p>
+              <p className="text-xs text-purple-100/90 mt-0.5">
+                ครูและบุคลากรปัจจุบัน
+              </p>
+            </a>
+
+            <a
+              href="#digital-hub"
+              className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors"
+            >
               <div className="w-9 h-9 mx-auto rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center mb-2">
                 <Cpu className="w-5 h-5" />
               </div>
@@ -124,9 +223,12 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
               <p className="text-xs text-purple-100/90 mt-0.5">
                 ศูนย์รวมระบบดิจิทัล
               </p>
-            </div>
+            </a>
 
-            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
+            <a
+              href="#directors"
+              className="col-span-2 sm:col-span-1 glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors"
+            >
               <div className="w-9 h-9 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2">
                 <Award className="w-5 h-5" />
               </div>
@@ -136,19 +238,7 @@ export function HeroSection({ projectCount, visitorCount }: HeroSectionProps) {
               <p className="text-xs text-purple-100/90 mt-0.5">
                 ทำเนียบผู้บริหาร
               </p>
-            </div>
-
-            <div className="glass-dark rounded-2xl p-4 sm:p-5 text-center hover:border-pink-400/60 transition-colors">
-              <div className="w-9 h-9 mx-auto rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center mb-2">
-                <Users className="w-5 h-5" />
-              </div>
-              <p className="font-heading text-xl sm:text-2xl font-bold text-white">
-                <AnimatedCounter value={9} /> ท่าน
-              </p>
-              <p className="text-xs text-purple-100/90 mt-0.5">
-                คณะกรรมการสถานศึกษา
-              </p>
-            </div>
+            </a>
           </div>
         </div>
       </div>
