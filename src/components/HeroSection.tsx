@@ -104,7 +104,7 @@ export function HeroSection({
                 ก่อตั้ง{" "}
                 <span className="sm:hidden">17 ม.ค. 2467</span>
                 <span className="hidden sm:inline">17 มกราคม พ.ศ. 2467</span>
-                {" "}• กว่า 102 ปีแห่งการสร้างคนดี
+                {" "}(102 ปี)
               </span>
             </div>
             <div className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 text-[11px] sm:text-sm text-pink-100 font-heading font-semibold border border-pink-300/70 shadow-lg shadow-blue-900/30 whitespace-nowrap">
