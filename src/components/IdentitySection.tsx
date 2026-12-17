@@ -84,7 +84,7 @@ function LiquidGlassIdentityCard({
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group relative overflow-hidden rounded-[28px] p-6 transition-transform duration-300 ease-out glass-noise border border-white/75 dark:border-white/20 bg-gradient-to-br from-white/60 via-white/35 to-pink-200/20 dark:from-white/[0.11] dark:via-white/[0.04] dark:to-pink-500/[0.09] backdrop-blur-[24px] backdrop-saturate-[165%] shadow-[0_12px_36px_rgba(124,58,237,0.12),inset_0_1px_1.5px_rgba(255,255,255,0.92),inset_0_-1px_1px_rgba(236,72,153,0.14)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.42),inset_0_1px_1px_rgba(255,255,255,0.4),inset_0_-1px_1px_rgba(236,72,153,0.18)] flex flex-col justify-between"
+      className="group relative overflow-hidden rounded-[28px] p-6 transition-transform duration-300 ease-out border border-white/75 dark:border-white/20 bg-gradient-to-br from-white/70 via-white/45 to-pink-200/20 dark:from-white/[0.11] dark:via-white/[0.04] dark:to-pink-500/[0.09] backdrop-blur-md shadow-[0_10px_28px_rgba(124,58,237,0.10),inset_0_1px_1.5px_rgba(255,255,255,0.9)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.35)] flex flex-col justify-between"
     >
       {/* Dynamic Specular Glare Following Cursor */}
       <div
@@ -202,12 +202,10 @@ export function IdentitySection() {
           </div>
         </div>
 
-        {/* 2–5. Liquid Glass Stage with Ambient Refraction Orbs Behind the 4 Cards */}
-        <div className="relative rounded-[34px] p-4 sm:p-6 border border-purple-200/60 dark:border-white/15 bg-white/25 dark:bg-white/[0.02] backdrop-blur-md overflow-hidden">
-          {/* Colorful Refraction Orbs Behind Cards (so Liquid Glass visibly blurs & refracts like iOS 2026) */}
-          <div className="pointer-events-none absolute -top-10 left-8 w-44 h-44 rounded-full bg-gradient-to-tr from-purple-500/45 to-fuchsia-400/40 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 right-12 w-52 h-52 rounded-full bg-gradient-to-bl from-pink-500/45 to-purple-400/35 blur-2xl" />
-          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-60 h-32 rounded-full bg-gradient-to-r from-purple-400/30 via-pink-400/30 to-fuchsia-400/30 blur-3xl" />
+        {/* 2–5. Liquid Glass Stage (Lightweight single backdrop layer) */}
+        <div className="relative rounded-[32px] p-4 sm:p-6 border border-purple-200/60 dark:border-white/15 bg-white/25 dark:bg-white/[0.02] overflow-hidden">
+          <div className="pointer-events-none absolute -top-10 left-8 w-44 h-44 rounded-full bg-purple-500/30 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-12 right-12 w-48 h-48 rounded-full bg-pink-500/30 blur-2xl" />
 
           <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {IDENTITY_CARDS.map((card) => (

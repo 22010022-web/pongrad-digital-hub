@@ -117,7 +117,7 @@ function LiquidProjectCard({
     <article
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group relative flex flex-col rounded-[28px] p-5 sm:p-6 overflow-hidden glass-noise border border-white/75 dark:border-white/20 bg-gradient-to-br from-white/65 via-white/40 to-purple-100/25 dark:from-white/[0.11] dark:via-white/[0.04] dark:to-purple-500/[0.08] backdrop-blur-[22px] backdrop-saturate-[160%] shadow-[0_12px_34px_rgba(124,58,237,0.10),inset_0_1px_1.5px_rgba(255,255,255,0.92),inset_0_-1px_1px_rgba(236,72,153,0.12)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.42),inset_0_1px_1px_rgba(255,255,255,0.36),inset_0_-1px_1px_rgba(236,72,153,0.16)] transition-transform duration-300 ease-out"
+      className="group relative flex flex-col rounded-[28px] p-5 sm:p-6 overflow-hidden border border-white/75 dark:border-white/20 bg-gradient-to-br from-white/70 via-white/45 to-purple-100/25 dark:from-white/[0.11] dark:via-white/[0.04] dark:to-purple-500/[0.08] backdrop-blur-md shadow-[0_10px_28px_rgba(124,58,237,0.09),inset_0_1px_1.5px_rgba(255,255,255,0.9)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.34)] transition-transform duration-300 ease-out"
     >
       {/* Dynamic Cursor Specular Glare */}
       <div
@@ -357,12 +357,10 @@ export function DigitalHubSection({
         })}
       </div>
 
-      {/* Liquid Glass App Launcher Stage */}
-      <div className="relative rounded-[34px] p-4 sm:p-6 border border-purple-200/60 dark:border-white/15 bg-white/25 dark:bg-white/[0.02] backdrop-blur-md overflow-hidden">
-        {/* Ambient Refraction Orbs Behind App Cards */}
-        <div className="pointer-events-none absolute -top-12 right-12 w-56 h-56 rounded-full bg-gradient-to-br from-purple-500/35 to-pink-400/35 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-10 -left-10 w-56 h-56 rounded-full bg-gradient-to-tr from-pink-500/35 to-purple-400/30 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-40 rounded-full bg-gradient-to-r from-purple-400/20 via-fuchsia-400/20 to-pink-400/20 blur-3xl" />
+      {/* Liquid Glass App Launcher Stage (Lightweight single backdrop layer) */}
+      <div className="relative rounded-[32px] p-4 sm:p-6 border border-purple-200/60 dark:border-white/15 bg-white/25 dark:bg-white/[0.02] overflow-hidden">
+        <div className="pointer-events-none absolute -top-12 right-12 w-48 h-48 rounded-full bg-purple-500/25 blur-2xl" />
+        <div className="pointer-events-none absolute bottom-10 -left-10 w-48 h-48 rounded-full bg-pink-500/25 blur-2xl" />
 
         {/* Projects Grid or Empty State */}
         {filteredProjects.length === 0 ? (
