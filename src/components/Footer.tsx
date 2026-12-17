@@ -22,7 +22,7 @@ const FOOTER_LINKS = [
   { href: "#history", label: "ประวัติโรงเรียนและไทม์ไลน์" },
   { href: "#directors", label: "ทำเนียบผู้บริหาร (17 ท่าน)" },
   { href: "#staff", label: "ทำเนียบครูและบุคลากรปัจจุบัน" },
-  { href: "#board", label: "คณะกรรมการสถานศึกษา (9 ท่าน)" },
+  { href: "#board", label: "คณะกรรมการสถานศึกษาขั้นพื้นฐาน" },
   { href: "#location", label: "ที่ตั้งและแผนที่ Google Maps" },
 ];
 
