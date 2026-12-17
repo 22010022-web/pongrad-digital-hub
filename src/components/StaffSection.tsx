@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { compressAvatarToDataUrl } from "@/lib/imageUtils";
+import { resolveAcademicYear } from "@/lib/schoolYear";
 import type { HubStaff, StaffGroup, StudentStats } from "@/types/hub";
 import { AnimatedCounter } from "./AnimatedCounter";
 
@@ -214,6 +215,7 @@ export function StaffSection({
   }, [staffList]);
 
   const showStaircase = selectedGroup === "ทั้งหมด" && query.trim() === "";
+  const displayAcademicYear = resolveAcademicYear(studentStats.academic_year);
 
   const triggerQuickPhotoUpload = (staff: HubStaff) => {
     setQuickTargetStaff(staff);
@@ -495,7 +497,7 @@ export function StaffSection({
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-heading font-semibold bg-purple-50 text-purple-700 border border-purple-200 mb-2">
               <GraduationCap className="w-3.5 h-3.5 text-pink-600" /> FACULTY &
-              STUDENTS • ปีการศึกษา {studentStats.academic_year}
+              STUDENTS • ปีการศึกษา {displayAcademicYear}
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
               ทำเนียบครู บุคลากร และจำนวนนักเรียนปัจจุบัน
@@ -503,7 +505,7 @@ export function StaffSection({
             <p className="text-slate-500 text-sm sm:text-base mt-1">
               ผู้บริหารและคณะครูโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร) รวม{" "}
               {staffList.length} ท่าน พร้อมข้อมูลจำนวนนักเรียนประจำปีการศึกษา{" "}
-              {studentStats.academic_year}
+              {displayAcademicYear}
             </p>
           </div>
 
@@ -538,7 +540,7 @@ export function StaffSection({
                 <GraduationCap className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-heading font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-pink-100">
-                ปี {studentStats.academic_year}
+                ปี {displayAcademicYear}
               </span>
             </div>
             <p className="font-heading text-2xl sm:text-3xl font-bold text-white">

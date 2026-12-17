@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUp, Code2, Coffee, Eye } from "lucide-react";
+import { getCurrentBuddhistYear } from "@/lib/schoolYear";
 import type { SocialLinksConfig } from "@/types/hub";
 import {
   FacebookIcon,
@@ -26,10 +27,12 @@ const FOOTER_LINKS = [
 ];
 
 export function Footer({ visitorCount = null, socialLinks }: FooterProps) {
-  const [buddhistYear, setBuddhistYear] = useState<number>(2569);
+  const [buddhistYear, setBuddhistYear] = useState<number>(() =>
+    getCurrentBuddhistYear()
+  );
 
   useEffect(() => {
-    setBuddhistYear(new Date().getFullYear() + 543);
+    setBuddhistYear(getCurrentBuddhistYear());
   }, []);
 
   const hasSocial = Boolean(

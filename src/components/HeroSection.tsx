@@ -12,6 +12,10 @@ import {
   Sun,
   Users,
 } from "lucide-react";
+import {
+  getSchoolAgeYears,
+  resolveAcademicYear,
+} from "@/lib/schoolYear";
 import type { HeroBackgroundConfig, StudentStats } from "@/types/hub";
 import { AnimatedCounter } from "./AnimatedCounter";
 
@@ -38,6 +42,8 @@ export function HeroSection({
 }: HeroSectionProps) {
   const hasBgImage =
     Boolean(heroBackground.image_url?.trim()) && heroBackground.opacity > 0;
+  const schoolAge = getSchoolAgeYears();
+  const displayAcademicYear = resolveAcademicYear(studentStats.academic_year);
 
   return (
     <section
@@ -104,7 +110,7 @@ export function HeroSection({
                 ก่อตั้ง{" "}
                 <span className="sm:hidden">17 ม.ค. 2467</span>
                 <span className="hidden sm:inline">17 มกราคม พ.ศ. 2467</span>
-                {" "}(102 ปี)
+                {" "}({schoolAge} ปี)
               </span>
             </div>
             <div className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 text-[11px] sm:text-sm text-pink-100 font-heading font-semibold border border-pink-300/70 shadow-lg shadow-blue-900/30 whitespace-nowrap">
@@ -205,7 +211,7 @@ export function HeroSection({
                   <AnimatedCounter value={studentStats.total_students} /> คน
                 </p>
                 <p className="text-xs text-purple-100/90 mt-0.5">
-                  นักเรียนปัจจุบัน (ปี {studentStats.academic_year})
+                  นักเรียนปัจจุบัน (ปี {displayAcademicYear})
                 </p>
               </a>
             </div>

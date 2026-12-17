@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, History, Milestone, ScrollText } from "lucide-react";
 import { TIMELINE_DATA } from "@/data/schoolData";
+import { getSchoolAgeYears } from "@/lib/schoolYear";
 
 export function HistorySection() {
   const [expandedIndices, setExpandedIndices] = useState<Set<number>>(() => {
@@ -43,7 +44,8 @@ export function HistorySection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-heading font-semibold bg-pink-50 text-pink-700 border border-pink-200 mb-2">
-            <History className="w-3.5 h-3.5" /> SCHOOL HERITAGE • กว่า 102 ปี
+            <History className="w-3.5 h-3.5" /> SCHOOL HERITAGE •{" "}
+            {getSchoolAgeYears()} ปี
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
             ประวัติโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)

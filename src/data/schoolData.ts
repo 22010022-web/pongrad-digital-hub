@@ -1,3 +1,4 @@
+import { getSchoolAgeYears } from "@/lib/schoolYear";
 import type {
   BoardMember,
   DirectorItem,
@@ -84,7 +85,7 @@ export const DEFAULT_STUDENT_STATS: StudentStats = {
   total_students: 120,
   kindergarten_count: 32,
   primary_count: 88,
-  academic_year: "2569",
+  academic_year: "auto",
 };
 
 export const DEFAULT_STAFF: HubStaff[] = [
@@ -248,8 +249,7 @@ export const DEFAULT_SLIDES: HubSlide[] = [
   {
     id: "slide-1",
     title: "บรรยากาศโรงเรียนวัดโป่งแรด (ปคุณวิทยาคาร)",
-    subtitle:
-      "สถานศึกษาแห่งความภูมิใจกว่า 102 ปี ร่มรื่น ปลอดภัย และเปี่ยมด้วยความร่วมมือจากวัดและชุมชน",
+    subtitle: `สถานศึกษาแห่งความภูมิใจกว่า ${getSchoolAgeYears()} ปี ร่มรื่น ปลอดภัย และเปี่ยมด้วยความร่วมมือจากวัดและชุมชน`,
     badge: "บรรยากาศโรงเรียน",
     image_url: "/images/slides/slide-campus.jpg",
     sort_order: 1,

@@ -26,6 +26,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { getSchoolAgeYears } from "@/lib/schoolYear";
 import type { HubProject } from "@/types/hub";
 import { ProjectIcon } from "./ProjectIcon";
 
@@ -107,7 +108,7 @@ export function LeftSidebar({
       {
         id: "history",
         label: "ประวัติโรงเรียน",
-        subtitle: "กว่า 102 ปี • 11 ช่วงเวลา",
+        subtitle: `${getSchoolAgeYears()} ปี • 11 ช่วงเวลา`,
         icon: BookOpen,
         badge: "11",
       },

@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { GraduationCap, Loader2, X } from "lucide-react";
+import {
+  getCurrentAcademicYearBE,
+  resolveAcademicYear,
+} from "@/lib/schoolYear";
 import type { StudentStats } from "@/types/hub";
 
 interface StudentStatsModalProps {
@@ -27,7 +31,10 @@ export function StudentStatsModal({
     String(currentStats.total_students)
   );
   const [autoSum, setAutoSum] = useState(true);
-  const [academicYear, setAcademicYear] = useState(currentStats.academic_year);
+  const [autoYear, setAutoYear] = useState(true);
+  const [academicYear, setAcademicYear] = useState(
+    resolveAcademicYear(currentStats.academic_year)
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -38,7 +45,11 @@ export function StudentStatsModal({
       currentStats.total_students ===
         currentStats.kindergarten_count + currentStats.primary_count
     );
-    setAcademicYear(currentStats.academic_year || "2569");
+    const isAuto =
+      !currentStats.academic_year ||
+      currentStats.academic_year.toLowerCase() === "auto";
+    setAutoYear(isAuto);
+    setAcademicYear(resolveAcademicYear(currentStats.academic_year));
   }, [isOpen, currentStats]);
 
   if (!isOpen) return null;
@@ -53,7 +64,9 @@ export function StudentStatsModal({
       total_students: computedTotal,
       kindergarten_count: Math.max(0, Number(kindergarten) || 0),
       primary_count: Math.max(0, Number(primary) || 0),
-      academic_year: academicYear.trim() || "2569",
+      academic_year: autoYear
+        ? "auto"
+        : academicYear.trim() || getCurrentAcademicYearBE(),
     });
   };
 
@@ -95,16 +108,33 @@ export function StudentStatsModal({
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-heading font-medium text-slate-700 mb-1">
-                ปีการศึกษา (พ.ศ.)
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-heading font-medium text-slate-700">
+                  ปีการศึกษา (พ.ศ.)
+                </label>
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-purple-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={autoYear}
+                    onChange={(e) => {
+                      setAutoYear(e.target.checked);
+                      if (e.target.checked) {
+                        setAcademicYear(getCurrentAcademicYearBE());
+                      }
+                    }}
+                    className="rounded accent-purple-700"
+                  />
+                  <span>เปลี่ยนอัตโนมัติทุก พ.ค.</span>
+                </label>
+              </div>
               <input
                 type="text"
-                required
-                value={academicYear}
+                required={!autoYear}
+                disabled={autoYear}
+                value={autoYear ? `${getCurrentAcademicYearBE()} (อัตโนมัติ)` : academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
-                placeholder="2569"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-700 focus:outline-none text-sm"
+                placeholder={getCurrentAcademicYearBE()}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-700 focus:outline-none text-sm disabled:opacity-70"
               />
             </div>
 
