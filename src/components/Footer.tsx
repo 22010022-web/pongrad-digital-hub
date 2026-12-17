@@ -152,6 +152,14 @@ export function Footer({ visitorCount = null, socialLinks }: FooterProps) {
                   คณะกรรมการสถานศึกษา (9 ท่าน)
                 </a>
               </li>
+              <li>
+                <a
+                  href="#location"
+                  className="hover:text-pink-300 transition-colors"
+                >
+                  ที่ตั้งและแผนที่ Google Maps
+                </a>
+              </li>
             </ul>
           </div>
         </div>

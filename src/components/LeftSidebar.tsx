@@ -14,6 +14,7 @@ import {
   Home,
   Images,
   LogIn,
+  MapPin,
   PanelLeftClose,
   PanelLeftOpen,
   Rocket,
@@ -131,6 +132,12 @@ export function LeftSidebar({
         icon: Users,
         badge: "9",
       },
+      {
+        id: "location",
+        label: "ที่ตั้งและแผนที่",
+        subtitle: "Google Maps • ต.พลับพลา",
+        icon: MapPin,
+      },
     ],
     [projects.length, staffCount, studentCount]
   );
@@ -146,6 +153,7 @@ export function LeftSidebar({
       "directors",
       "staff",
       "board",
+      "location",
     ];
     const elements = ids
       .map((id) => document.getElementById(id))

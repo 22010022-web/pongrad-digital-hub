@@ -35,6 +35,7 @@ import { HeroSection } from "./HeroSection";
 import { HistorySection } from "./HistorySection";
 import { IdentitySection } from "./IdentitySection";
 import { LeftSidebar } from "./LeftSidebar";
+import { LocationMapSection } from "./LocationMapSection";
 import { Navbar } from "./Navbar";
 import { ProjectModal, type ProjectFormValues } from "./ProjectModal";
 import { RevealOnScroll } from "./RevealOnScroll";
@@ -1251,6 +1252,10 @@ export function PongradHubClient({
             isSaving={isSaving}
             onUpdateBoardPhoto={handleUpdateBoardPhoto}
           />
+        </RevealOnScroll>
+
+        <RevealOnScroll>
+          <LocationMapSection onNotify={showToast} />
         </RevealOnScroll>
       </main>
 
