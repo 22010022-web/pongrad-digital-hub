@@ -72,8 +72,8 @@ export function BackToTopButton() {
         >
           <defs>
             <linearGradient id="pongradScrollGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#9333ea" />
-              <stop offset="100%" stopColor="#ec4899" />
+              <stop offset="0%" stopColor="var(--theme-ring-start, #9333ea)" />
+              <stop offset="100%" stopColor="var(--theme-ring-end, #ec4899)" />
             </linearGradient>
           </defs>
           <circle

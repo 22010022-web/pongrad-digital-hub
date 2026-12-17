@@ -10,7 +10,7 @@ import {
   Share2,
   Wrench,
 } from "lucide-react";
-import { DEFAULT_PROJECTS } from "@/data/schoolData";
+import { DEFAULT_PROJECTS, SCHOOL_THEMES } from "@/data/schoolData";
 import { createClient } from "@/lib/supabase/client";
 import type {
   BoardPhotosMap,
@@ -18,6 +18,7 @@ import type {
   HubProject,
   HubSlide,
   HubStaff,
+  SchoolThemeId,
   SocialLinksConfig,
   StudentStats,
   ToastItem,
@@ -66,6 +67,7 @@ interface PongradHubClientProps {
   initialStudentStats: StudentStats;
   initialBoardPhotos: BoardPhotosMap;
   initialSocialLinks: SocialLinksConfig;
+  initialSchoolTheme: SchoolThemeId;
   initialAdminEmail: string | null;
   initialVisitorCount: number | null;
   supabaseEnabled: boolean;
@@ -79,6 +81,7 @@ export function PongradHubClient({
   initialStudentStats,
   initialBoardPhotos,
   initialSocialLinks,
+  initialSchoolTheme,
   initialAdminEmail,
   initialVisitorCount,
   supabaseEnabled,
@@ -114,19 +117,88 @@ export function PongradHubClient({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+  const [schoolTheme, setSchoolTheme] =
+    useState<SchoolThemeId>(initialSchoolTheme);
 
-  // Restore saved Light / Dark Liquid Glass theme
+  // Restore saved Light/Dark mode & Color Theme
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("pongrad_hub_theme");
-      if (saved === "dark") {
+      const savedMode = localStorage.getItem("pongrad_hub_theme");
+      if (savedMode === "dark") {
         document.documentElement.classList.add("dark");
         setIsDarkMode(true);
+      }
+
+      const savedColorTheme = localStorage.getItem("pongrad_hub_color_theme");
+      const activeTheme: SchoolThemeId =
+        savedColorTheme &&
+        SCHOOL_THEMES.some((t) => t.id === savedColorTheme)
+          ? (savedColorTheme as SchoolThemeId)
+          : initialSchoolTheme;
+
+      setSchoolTheme(activeTheme);
+      if (activeTheme === "purple-pink") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", activeTheme);
       }
     } catch {
       // ignore
     }
-  }, []);
+  }, [initialSchoolTheme]);
+
+  const handleSelectSchoolTheme = (themeId: SchoolThemeId) => {
+    setSchoolTheme(themeId);
+    if (themeId === "purple-pink") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", themeId);
+    }
+    try {
+      localStorage.setItem("pongrad_hub_color_theme", themeId);
+    } catch {
+      // ignore
+    }
+    const label =
+      SCHOOL_THEMES.find((t) => t.id === themeId)?.name ?? themeId;
+    showToast(`เปลี่ยนเป็นธีมสี “${label}” แล้วครับ`, "info");
+  };
+
+  const handleSaveDefaultTheme = async (themeId: SchoolThemeId) => {
+    setIsSaving(true);
+    const label =
+      SCHOOL_THEMES.find((t) => t.id === themeId)?.name ?? themeId;
+    try {
+      if (supabaseEnabled) {
+        const supabase = createClient();
+        if (!supabase) throw new Error("Supabase client unavailable");
+        const { error } = await supabase.from("site_settings").upsert(
+          {
+            key: "site_theme",
+            value: { theme_id: themeId },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" }
+        );
+        if (error) throw error;
+        showToast(
+          `บันทึกธีม “${label}” เป็นธีมหลักของเว็บไซต์เรียบร้อยแล้ว`,
+          "success"
+        );
+      } else {
+        showToast(`บันทึกธีม “${label}” ในเบราว์เซอร์เรียบร้อยแล้ว`, "success");
+      }
+    } catch (err) {
+      console.error(err);
+      const detail =
+        err && typeof err === "object" && "message" in err
+          ? ` (${String((err as { message: unknown }).message)})`
+          : "";
+      showToast(`ไม่สามารถบันทึกธีมหลักได้${detail}`, "error");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleToggleTheme = () => {
     setIsDarkMode((prev) => {
@@ -1064,7 +1136,11 @@ export function PongradHubClient({
         adminEmail={adminEmail}
         isAdminMode={isAdminMode}
         isDarkMode={isDarkMode}
+        schoolTheme={schoolTheme}
+        isSavingTheme={isSaving}
         supabaseEnabled={supabaseEnabled}
+        onSelectSchoolTheme={handleSelectSchoolTheme}
+        onSaveDefaultTheme={handleSaveDefaultTheme}
         onToggleTheme={handleToggleTheme}
         onToggleAdminMode={handleToggleAdminMode}
         onOpenLogin={() => setLoginModalOpen(true)}

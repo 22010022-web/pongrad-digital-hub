@@ -247,8 +247,8 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Decorative Wave Divider (Adapts to Light #f5f2ff & Dark #090612) */}
-      <div className="relative w-full overflow-hidden leading-none pointer-events-none -mb-px text-[#f5f2ff] dark:text-[#090612]">
+      {/* Decorative Wave Divider (Adapts to active School Theme & Light/Dark mode) */}
+      <div className="relative w-full overflow-hidden leading-none pointer-events-none -mb-px text-[var(--theme-bg-light)] dark:text-[var(--theme-bg-dark)]">
         <svg
           viewBox="0 0 1440 70"
           fill="none"

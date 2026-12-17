@@ -6,10 +6,66 @@ import type {
   HubSlide,
   HubStaff,
   ProjectColor,
+  SchoolThemeId,
+  SchoolThemeOption,
   SocialLinksConfig,
   StudentStats,
   TimelineItem,
 } from "@/types/hub";
+
+export const DEFAULT_SCHOOL_THEME: SchoolThemeId = "purple-pink";
+
+export const SCHOOL_THEMES: SchoolThemeOption[] = [
+  {
+    id: "purple-pink",
+    name: "ม่วง – ชมพู",
+    subtitle: "สีประจำโรงเรียนวัดโป่งแรดฯ",
+    swatchPrimary: "#6b21a8",
+    swatchSecondary: "#ec4899",
+  },
+  {
+    id: "slate-white",
+    name: "เทา – ขาว",
+    subtitle: "มินิมอล สะอาดตา หรูหรา",
+    swatchPrimary: "#334155",
+    swatchSecondary: "#e2e8f0",
+  },
+  {
+    id: "navy-white",
+    name: "น้ำเงิน – ขาว",
+    subtitle: "สุขุม เป็นทางการ สง่างาม",
+    swatchPrimary: "#1e3a8a",
+    swatchSecondary: "#93c5fd",
+  },
+  {
+    id: "sky-white",
+    name: "ฟ้า – ขาว",
+    subtitle: "สดใส โปร่งสบาย ทันสมัย",
+    swatchPrimary: "#0284c7",
+    swatchSecondary: "#bae6fd",
+  },
+  {
+    id: "pink-white",
+    name: "ชมพู – ขาว",
+    subtitle: "อ่อนโยน อบอุ่น ละมุนตา",
+    swatchPrimary: "#db2777",
+    swatchSecondary: "#fbcfe8",
+  },
+  {
+    id: "emerald-white",
+    name: "เขียว – ขาว",
+    subtitle: "ร่มรื่น ธรรมชาติ สดชื่น",
+    swatchPrimary: "#047857",
+    swatchSecondary: "#a7f3d0",
+  },
+  {
+    id: "maroon-gold",
+    name: "เลือดหมู – ทอง",
+    subtitle: "ทรงคุณค่า คลาสสิก ภูมิฐาน",
+    swatchPrimary: "#881337",
+    swatchSecondary: "#f59e0b",
+  },
+];
 
 export const DEFAULT_SOCIAL_LINKS: SocialLinksConfig = {
   facebook: "",

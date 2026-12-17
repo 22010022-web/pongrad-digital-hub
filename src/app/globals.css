@@ -7,19 +7,212 @@
   --font-body: var(--font-sarabun), sans-serif;
 }
 
+:root {
+  --theme-bg-light: #f5f2ff;
+  --theme-bg-dark: #090612;
+  --theme-ring-start: #9333ea;
+  --theme-ring-end: #ec4899;
+}
+
+/* Theme 2: เทา – ขาว (Slate & White — Minimal Elegant) */
+html[data-theme="slate-white"] {
+  --theme-bg-light: #f8fafc;
+  --theme-bg-dark: #0b0f17;
+  --theme-ring-start: #475569;
+  --theme-ring-end: #94a3b8;
+  --color-purple-50: #f8fafc;
+  --color-purple-100: #f1f5f9;
+  --color-purple-200: #e2e8f0;
+  --color-purple-300: #cbd5e1;
+  --color-purple-400: #94a3b8;
+  --color-purple-500: #64748b;
+  --color-purple-600: #475569;
+  --color-purple-700: #334155;
+  --color-purple-800: #1e293b;
+  --color-purple-900: #0f172a;
+  --color-purple-950: #090d16;
+  --color-pink-50: #f8fafc;
+  --color-pink-100: #f1f5f9;
+  --color-pink-200: #e2e8f0;
+  --color-pink-300: #cbd5e1;
+  --color-pink-400: #94a3b8;
+  --color-pink-500: #64748b;
+  --color-pink-600: #475569;
+  --color-pink-700: #334155;
+  --color-pink-800: #1e293b;
+  --color-fuchsia-300: #cbd5e1;
+  --color-fuchsia-400: #94a3b8;
+  --color-fuchsia-500: #64748b;
+}
+
+/* Theme 3: น้ำเงิน – ขาว (Royal Navy & White) */
+html[data-theme="navy-white"] {
+  --theme-bg-light: #f0f5ff;
+  --theme-bg-dark: #060b18;
+  --theme-ring-start: #1d4ed8;
+  --theme-ring-end: #60a5fa;
+  --color-purple-50: #eff6ff;
+  --color-purple-100: #dbeafe;
+  --color-purple-200: #bfdbfe;
+  --color-purple-300: #93c5fd;
+  --color-purple-400: #60a5fa;
+  --color-purple-500: #3b82f6;
+  --color-purple-600: #2563eb;
+  --color-purple-700: #1d4ed8;
+  --color-purple-800: #1e40af;
+  --color-purple-900: #1e3a8a;
+  --color-purple-950: #0f1f4d;
+  --color-pink-50: #f0f9ff;
+  --color-pink-100: #e0f2fe;
+  --color-pink-200: #bae6fd;
+  --color-pink-300: #7dd3fc;
+  --color-pink-400: #38bdf8;
+  --color-pink-500: #0ea5e9;
+  --color-pink-600: #0284c7;
+  --color-pink-700: #1d4ed8;
+  --color-pink-800: #1e40af;
+  --color-fuchsia-300: #93c5fd;
+  --color-fuchsia-400: #60a5fa;
+  --color-fuchsia-500: #3b82f6;
+}
+
+/* Theme 4: ฟ้า – ขาว (Fresh Sky & White) */
+html[data-theme="sky-white"] {
+  --theme-bg-light: #f0f9ff;
+  --theme-bg-dark: #05111c;
+  --theme-ring-start: #0284c7;
+  --theme-ring-end: #38bdf8;
+  --color-purple-50: #f0f9ff;
+  --color-purple-100: #e0f2fe;
+  --color-purple-200: #bae6fd;
+  --color-purple-300: #7dd3fc;
+  --color-purple-400: #38bdf8;
+  --color-purple-500: #0ea5e9;
+  --color-purple-600: #0284c7;
+  --color-purple-700: #0369a1;
+  --color-purple-800: #075985;
+  --color-purple-900: #0c4a6e;
+  --color-purple-950: #082f49;
+  --color-pink-50: #ecfeff;
+  --color-pink-100: #cffafe;
+  --color-pink-200: #a5f3fc;
+  --color-pink-300: #67e8f9;
+  --color-pink-400: #22d3ee;
+  --color-pink-500: #06b6d4;
+  --color-pink-600: #0891b2;
+  --color-pink-700: #0284c7;
+  --color-pink-800: #0369a1;
+  --color-fuchsia-300: #67e8f9;
+  --color-fuchsia-400: #38bdf8;
+  --color-fuchsia-500: #0ea5e9;
+}
+
+/* Theme 5: ชมพู – ขาว (Sakura Pink & White) */
+html[data-theme="pink-white"] {
+  --theme-bg-light: #fff1f7;
+  --theme-bg-dark: #160711;
+  --theme-ring-start: #db2777;
+  --theme-ring-end: #f472b6;
+  --color-purple-50: #fdf2f8;
+  --color-purple-100: #fce7f3;
+  --color-purple-200: #fbcfe8;
+  --color-purple-300: #f9a8d4;
+  --color-purple-400: #f472b6;
+  --color-purple-500: #ec4899;
+  --color-purple-600: #db2777;
+  --color-purple-700: #be185d;
+  --color-purple-800: #9d174d;
+  --color-purple-900: #831843;
+  --color-purple-950: #500724;
+  --color-pink-50: #fff1f2;
+  --color-pink-100: #ffe4e6;
+  --color-pink-200: #fecdd3;
+  --color-pink-300: #fda4af;
+  --color-pink-400: #fb7185;
+  --color-pink-500: #f43f5e;
+  --color-pink-600: #e11d48;
+  --color-pink-700: #db2777;
+  --color-pink-800: #be185d;
+  --color-fuchsia-300: #f9a8d4;
+  --color-fuchsia-400: #f472b6;
+  --color-fuchsia-500: #ec4899;
+}
+
+/* Theme 6: เขียว – ขาว (Nature Emerald & White) */
+html[data-theme="emerald-white"] {
+  --theme-bg-light: #f0fdf7;
+  --theme-bg-dark: #05140e;
+  --theme-ring-start: #059669;
+  --theme-ring-end: #34d399;
+  --color-purple-50: #ecfdf5;
+  --color-purple-100: #d1fae5;
+  --color-purple-200: #a7f3d0;
+  --color-purple-300: #6ee7b7;
+  --color-purple-400: #34d399;
+  --color-purple-500: #10b981;
+  --color-purple-600: #059669;
+  --color-purple-700: #047857;
+  --color-purple-800: #065f46;
+  --color-purple-900: #064e3b;
+  --color-purple-950: #022c22;
+  --color-pink-50: #f0fdfa;
+  --color-pink-100: #ccfbf1;
+  --color-pink-200: #99f6e4;
+  --color-pink-300: #5eead4;
+  --color-pink-400: #2dd4bf;
+  --color-pink-500: #14b8a6;
+  --color-pink-600: #0d9488;
+  --color-pink-700: #059669;
+  --color-pink-800: #047857;
+  --color-fuchsia-300: #6ee7b7;
+  --color-fuchsia-400: #34d399;
+  --color-fuchsia-500: #10b981;
+}
+
+/* Theme 7: เลือดหมู – ทอง (Royal Maroon & Gold) */
+html[data-theme="maroon-gold"] {
+  --theme-bg-light: #fff7f8;
+  --theme-bg-dark: #16070b;
+  --theme-ring-start: #9f1239;
+  --theme-ring-end: #f59e0b;
+  --color-purple-50: #fff1f2;
+  --color-purple-100: #ffe4e6;
+  --color-purple-200: #fecdd3;
+  --color-purple-300: #fda4af;
+  --color-purple-400: #fb7185;
+  --color-purple-500: #e11d48;
+  --color-purple-600: #be123c;
+  --color-purple-700: #9f1239;
+  --color-purple-800: #881337;
+  --color-purple-900: #6b0f2a;
+  --color-purple-950: #4c0519;
+  --color-pink-50: #fffbeb;
+  --color-pink-100: #fef3c7;
+  --color-pink-200: #fde68a;
+  --color-pink-300: #fcd34d;
+  --color-pink-400: #fbbf24;
+  --color-pink-500: #f59e0b;
+  --color-pink-600: #d97706;
+  --color-pink-700: #b45309;
+  --color-pink-800: #92400e;
+  --color-fuchsia-300: #fcd34d;
+  --color-fuchsia-400: #fbbf24;
+  --color-fuchsia-500: #f59e0b;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sarabun), sans-serif;
-  background-color: #f5f2ff;
+  background-color: var(--theme-bg-light);
   color: #1e293b;
   transition: background-color 0.45s ease, color 0.35s ease;
 }
 
 html.dark body {
-  background-color: #090612;
+  background-color: var(--theme-bg-dark);
   color: #f8fafc;
 }
 

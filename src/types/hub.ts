@@ -129,6 +129,23 @@ export interface SocialLinksConfig {
   tiktok: string;
 }
 
+export type SchoolThemeId =
+  | "purple-pink"
+  | "slate-white"
+  | "navy-white"
+  | "sky-white"
+  | "pink-white"
+  | "emerald-white"
+  | "maroon-gold";
+
+export interface SchoolThemeOption {
+  id: SchoolThemeId;
+  name: string;
+  subtitle: string;
+  swatchPrimary: string;
+  swatchSecondary: string;
+}
+
 export interface ToastItem {
   id: string;
   message: string;

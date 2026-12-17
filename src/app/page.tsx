@@ -2,10 +2,12 @@ import { PongradHubClient } from "@/components/PongradHubClient";
 import {
   DEFAULT_HERO_BACKGROUND,
   DEFAULT_PROJECTS,
+  DEFAULT_SCHOOL_THEME,
   DEFAULT_SLIDES,
   DEFAULT_SOCIAL_LINKS,
   DEFAULT_STAFF,
   DEFAULT_STUDENT_STATS,
+  SCHOOL_THEMES,
 } from "@/data/schoolData";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -15,6 +17,7 @@ import type {
   HubProject,
   HubSlide,
   HubStaff,
+  SchoolThemeId,
   SocialLinksConfig,
   StudentStats,
 } from "@/types/hub";
@@ -30,6 +33,7 @@ export default async function HomePage() {
   let initialStudentStats: StudentStats = DEFAULT_STUDENT_STATS;
   let initialBoardPhotos: BoardPhotosMap = {};
   let initialSocialLinks: SocialLinksConfig = DEFAULT_SOCIAL_LINKS;
+  let initialSchoolTheme: SchoolThemeId = DEFAULT_SCHOOL_THEME;
   let initialAdminEmail: string | null = null;
   let initialVisitorCount: number | null = null;
 
@@ -71,6 +75,7 @@ export default async function HomePage() {
               "student_stats",
               "board_photos",
               "social_links",
+              "site_theme",
             ]),
           supabase
             .from("hub_staff")
@@ -162,6 +167,17 @@ export default async function HomePage() {
               tiktok: typeof val.tiktok === "string" ? val.tiktok : "",
             };
           }
+
+          const siteThemeRow = settingsRows.find((r) => r.key === "site_theme");
+          if (siteThemeRow?.value && typeof siteThemeRow.value === "object") {
+            const val = siteThemeRow.value as { theme_id?: string };
+            if (
+              val.theme_id &&
+              SCHOOL_THEMES.some((t) => t.id === val.theme_id)
+            ) {
+              initialSchoolTheme = val.theme_id as SchoolThemeId;
+            }
+          }
         }
         initialAdminEmail = authData.user?.email ?? null;
         if (
@@ -190,6 +206,7 @@ export default async function HomePage() {
       initialStudentStats={initialStudentStats}
       initialBoardPhotos={initialBoardPhotos}
       initialSocialLinks={initialSocialLinks}
+      initialSchoolTheme={initialSchoolTheme}
       initialAdminEmail={initialAdminEmail}
       initialVisitorCount={initialVisitorCount}
       supabaseEnabled={supabaseEnabled}

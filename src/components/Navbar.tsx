@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Award,
   BookOpen,
+  Check,
   GraduationCap,
   Images,
   LayoutGrid,
@@ -12,19 +13,27 @@ import {
   MapPin,
   Menu,
   Moon,
+  Palette,
+  Save,
   ShieldCheck,
   Sparkles,
   Sun,
   Users,
   X,
 } from "lucide-react";
+import { SCHOOL_THEMES } from "@/data/schoolData";
+import type { SchoolThemeId } from "@/types/hub";
 
 interface NavbarProps {
   isAuthenticated: boolean;
   adminEmail: string | null;
   isAdminMode: boolean;
   isDarkMode: boolean;
+  schoolTheme: SchoolThemeId;
+  isSavingTheme: boolean;
   supabaseEnabled: boolean;
+  onSelectSchoolTheme: (theme: SchoolThemeId) => void;
+  onSaveDefaultTheme: (theme: SchoolThemeId) => Promise<void>;
   onToggleTheme: () => void;
   onToggleAdminMode: () => void;
   onOpenLogin: () => void;
@@ -52,7 +61,11 @@ export function Navbar({
   adminEmail,
   isAdminMode,
   isDarkMode,
+  schoolTheme,
+  isSavingTheme,
   supabaseEnabled,
+  onSelectSchoolTheme,
+  onSaveDefaultTheme,
   onToggleTheme,
   onToggleAdminMode,
   onOpenLogin,
@@ -61,6 +74,25 @@ export function Navbar({
 }: NavbarProps) {
   const [clockText, setClockText] = useState<string>("กำลังโหลดเวลา...");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const activeThemeObj =
+    SCHOOL_THEMES.find((t) => t.id === schoolTheme) || SCHOOL_THEMES[0];
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        themeMenuRef.current &&
+        !themeMenuRef.current.contains(e.target as Node)
+      ) {
+        setThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [themeMenuOpen]);
 
   useEffect(() => {
     const updateClock = () => {
@@ -131,8 +163,109 @@ export function Navbar({
             </span>
           </div>
 
-          {/* Right Controls: Theme Toggle + Admin Mode / Auth & Mobile Menu */}
+          {/* Right Controls: School Theme Picker + Light/Dark Toggle + Admin Mode / Auth & Mobile Menu */}
           <div className="flex items-center gap-2 flex-shrink-0">
+            {/* School Color Theme Picker Dropdown */}
+            <div ref={themeMenuRef} className="relative">
+              <button
+                onClick={() => setThemeMenuOpen((prev) => !prev)}
+                type="button"
+                aria-label="เปลี่ยนธีมสีโรงเรียน"
+                title={`ธีมสีปัจจุบัน: ${activeThemeObj.name}`}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-heading font-medium border border-purple-200/80 dark:border-white/20 bg-white/75 dark:bg-white/10 text-slate-800 dark:text-white hover:bg-white dark:hover:bg-white/20 shadow-xs transition-all active:scale-95 cursor-pointer"
+              >
+                <span className="flex items-center -space-x-1">
+                  <span
+                    className="w-3 h-3 rounded-full border border-white/80 shadow-xs"
+                    style={{ backgroundColor: activeThemeObj.swatchPrimary }}
+                  />
+                  <span
+                    className="w-3 h-3 rounded-full border border-white/80 shadow-xs"
+                    style={{ backgroundColor: activeThemeObj.swatchSecondary }}
+                  />
+                </span>
+                <Palette className="w-3.5 h-3.5 text-purple-600 dark:text-pink-300 sm:hidden" />
+                <span className="hidden md:inline">{activeThemeObj.name}</span>
+              </button>
+
+              {themeMenuOpen && (
+                <div className="absolute right-0 mt-2 w-72 rounded-3xl p-3 bg-white/95 dark:bg-[#160d29]/95 backdrop-blur-2xl border border-purple-200/80 dark:border-white/20 shadow-2xl shadow-purple-950/20 z-50">
+                  <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-purple-100 dark:border-white/15">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-slate-800 dark:text-white">
+                      <Palette className="w-3.5 h-3.5 text-purple-600 dark:text-pink-300" />
+                      เลือกธีมสีโรงเรียน ({SCHOOL_THEMES.length} แบบ)
+                    </span>
+                    <button
+                      onClick={() => setThemeMenuOpen(false)}
+                      type="button"
+                      className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-1 max-h-80 overflow-y-auto no-scrollbar">
+                    {SCHOOL_THEMES.map((theme) => {
+                      const selected = theme.id === schoolTheme;
+                      return (
+                        <button
+                          key={theme.id}
+                          onClick={() => onSelectSchoolTheme(theme.id)}
+                          type="button"
+                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-2xl text-left transition-all cursor-pointer ${
+                            selected
+                              ? "bg-purple-50 dark:bg-white/15 border border-purple-200 dark:border-white/25 shadow-xs"
+                              : "hover:bg-slate-50 dark:hover:bg-white/10 border border-transparent"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className="w-7 h-7 rounded-xl flex-shrink-0 shadow-sm border border-white/60"
+                              style={{
+                                background: `linear-gradient(135deg, ${theme.swatchPrimary} 0%, ${theme.swatchPrimary} 52%, ${theme.swatchSecondary} 52%, ${theme.swatchSecondary} 100%)`,
+                              }}
+                            />
+                            <span className="min-w-0">
+                              <span className="block font-heading text-xs font-bold text-slate-800 dark:text-white truncate">
+                                {theme.name}
+                              </span>
+                              <span className="block text-[10px] text-slate-500 dark:text-white/65 truncate">
+                                {theme.subtitle}
+                              </span>
+                            </span>
+                          </span>
+                          {selected && (
+                            <span className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center flex-shrink-0">
+                              <Check className="w-3 h-3" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {isAdminMode && (
+                    <div className="mt-2.5 pt-2.5 border-t border-purple-100 dark:border-white/15">
+                      <button
+                        onClick={async () => {
+                          await onSaveDefaultTheme(schoolTheme);
+                          setThemeMenuOpen(false);
+                        }}
+                        disabled={isSavingTheme}
+                        type="button"
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-heading font-semibold text-white bg-gradient-to-r from-purple-700 to-pink-600 hover:brightness-110 shadow-sm disabled:opacity-60 cursor-pointer"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>
+                          ตั้ง “{activeThemeObj.name}” เป็นธีมหลักของเว็บ
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Liquid Glass Light / Dark Mode Toggle */}
             <button
               onClick={onToggleTheme}
