@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, Pencil, Share2 } from "lucide-react";
 import type { SocialLinksConfig } from "@/types/hub";
 
@@ -100,7 +100,14 @@ export function FloatingSocialDock({
   onEditLinks,
   onNotifyUnlinked,
 }: FloatingSocialDockProps) {
-  const [expanded, setExpanded] = useState(true);
+  // Collapse by default on mobile (< 640px) so buttons never overlap Hero text
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 640) {
+      setExpanded(true);
+    }
+  }, []);
 
   const baseCircleClass =
     "group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center bg-white/80 dark:bg-[#190f30]/80 backdrop-blur-xl border border-purple-200/80 dark:border-white/20 shadow-[0_8px_22px_rgba(124,58,237,0.18),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.48),inset_0_1px_1px_rgba(255,255,255,0.28)] transition-all duration-300 ease-out hover:scale-115 hover:-translate-x-1.5 hover:rotate-6 active:scale-95";

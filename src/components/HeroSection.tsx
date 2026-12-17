@@ -97,17 +97,22 @@ export function HeroSection({
           </div>
 
           {/* Heritage Badge + Buddhist Way School Badge */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-5">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark text-xs sm:text-sm text-pink-200 font-heading font-medium shadow-lg">
-              <Sparkles className="w-4 h-4 text-pink-300" />
-              <span>ก่อตั้ง 17 มกราคม พ.ศ. 2467 • กว่า 102 ปีแห่งการสร้างคนดี</span>
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-5">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full glass-dark text-[11px] sm:text-sm text-pink-200 font-heading font-medium shadow-lg whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-300 flex-shrink-0" />
+              <span>
+                ก่อตั้ง{" "}
+                <span className="sm:hidden">17 ม.ค. 2467</span>
+                <span className="hidden sm:inline">17 มกราคม พ.ศ. 2467</span>
+                {" "}• กว่า 102 ปีแห่งการสร้างคนดี
+              </span>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 text-xs sm:text-sm text-pink-100 font-heading font-semibold border border-pink-300/70 shadow-lg shadow-blue-900/30">
-              <Sun className="w-4 h-4 text-pink-200" />
+            <div className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 text-[11px] sm:text-sm text-pink-100 font-heading font-semibold border border-pink-300/70 shadow-lg shadow-blue-900/30 whitespace-nowrap">
+              <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-200 flex-shrink-0" />
               <span>โรงเรียนวิถีพุทธ</span>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-dark text-xs sm:text-sm text-emerald-200 font-heading font-medium shadow-lg">
-              <Eye className="w-4 h-4 text-emerald-300" />
+            <div className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full glass-dark text-[11px] sm:text-sm text-emerald-200 font-heading font-medium shadow-lg whitespace-nowrap">
+              <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300 flex-shrink-0" />
               <span>
                 ผู้เข้าชม{" "}
                 <strong className="text-white">
@@ -121,23 +126,29 @@ export function HeroSection({
           </div>
 
           {/* School Title + Liquid Glass Animated Shimmer Line */}
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight drop-shadow-sm">
-            โรงเรียนวัดโป่งแรด{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-white">
+          <h2 className="font-heading text-[26px] sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-snug sm:leading-tight drop-shadow-sm text-balance">
+            <span className="inline-block whitespace-nowrap">
+              โรงเรียนวัดโป่งแรด
+            </span>{" "}
+            <span className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-white">
               (ปคุณวิทยาคาร)
             </span>
           </h2>
-          <div className="relative mt-3 h-[2px] w-56 sm:w-80 overflow-hidden rounded-full bg-white/20">
+          <div className="relative mt-3 h-[2px] w-48 sm:w-80 overflow-hidden rounded-full bg-white/20">
             <div className="h-full w-full rounded-full bg-gradient-to-r from-transparent via-pink-300 to-transparent opacity-80" />
             <div className="animate-shimmer-line pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
           </div>
-          <p className="mt-3 font-heading text-base sm:text-lg font-medium text-pink-200 tracking-wide">
-            ปณิธานสูงสุดของโรงเรียน: “สร้างคนดีเหนือสิ่งอื่นใด”
+          <p className="mt-3 font-heading text-sm sm:text-lg font-medium text-pink-200 tracking-wide text-balance">
+            <span className="inline-block">ปณิธานสูงสุดของโรงเรียน:</span>{" "}
+            <span className="inline-block whitespace-nowrap">
+              “สร้างคนดีเหนือสิ่งอื่นใด”
+            </span>
           </p>
-          <p className="mt-2 text-purple-100 text-sm sm:text-base max-w-2xl leading-relaxed">
-            เว็บไซต์ทางการและศูนย์รวมระบบสารสนเทศดิจิทัล (PONGRAD DIGITAL HUB)
-            ตำบลพลับพลา อำเภอเมืองจันทบุรี จังหวัดจันทบุรี
-            สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาจันทบุรี เขต 1
+          <p className="mt-2.5 text-purple-100/95 text-[13px] sm:text-base max-w-2xl leading-relaxed text-balance px-1 sm:px-0">
+            เว็บไซต์ทางการและศูนย์รวมระบบสารสนเทศดิจิทัล{" "}
+            <span className="whitespace-nowrap">(PONGRAD DIGITAL HUB)</span>{" "}
+            <span className="inline-block">ตำบลพลับพลา อำเภอเมืองจันทบุรี จังหวัดจันทบุรี</span>{" "}
+            <span className="inline-block">สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาจันทบุรี เขต 1</span>
           </p>
 
           {/* Action Buttons */}
