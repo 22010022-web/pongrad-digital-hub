@@ -130,7 +130,7 @@ export function HeroSection({
             <span className="inline-block whitespace-nowrap">
               โรงเรียนวัดโป่งแรด
             </span>{" "}
-            <span className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-white">
+            <span className="inline-block whitespace-nowrap py-1 text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-white">
               (ปคุณวิทยาคาร)
             </span>
           </h2>

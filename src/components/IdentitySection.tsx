@@ -115,7 +115,7 @@ export function IdentitySection() {
               <Sparkles className="w-3 h-3 text-pink-200" />
             </span>
 
-            <h3 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-pink-100 to-pink-200 drop-shadow-sm">
+            <h3 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide leading-[1.45] py-1.5 text-transparent bg-clip-text bg-gradient-to-r from-white via-pink-100 to-pink-200 drop-shadow-sm">
               “สร้างคนดีเหนือสิ่งอื่นใด”
             </h3>
 
