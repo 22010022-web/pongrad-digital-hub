@@ -131,9 +131,6 @@ function LiquidProjectCard({
       {/* Top Crisp Glass Rim Shine */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent" />
 
-      {/* Distinct Left Vertical Luminous Accent Bar (Differentiates App Cards from Identity Cards) */}
-      <div className="pointer-events-none absolute left-0 top-6 bottom-6 w-[3px] rounded-r-full bg-gradient-to-b from-purple-500 via-pink-400 to-purple-600 opacity-35 group-hover:opacity-100 group-hover:top-4 group-hover:bottom-4 transition-all duration-300" />
-
       {/* Header Row: iOS App Icon Squircle + Code + Status / Admin Controls */}
       <div className="relative z-10 flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
