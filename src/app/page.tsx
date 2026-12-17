@@ -1,5 +1,6 @@
 import { PongradHubClient } from "@/components/PongradHubClient";
 import {
+  DEFAULT_BOARD_MEMBERS,
   DEFAULT_HERO_BACKGROUND,
   DEFAULT_PROJECTS,
   DEFAULT_SCHOOL_THEME,
@@ -14,6 +15,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type {
   BoardPhotosMap,
   HeroBackgroundConfig,
+  HubBoardMember,
   HubProject,
   HubSlide,
   HubStaff,
@@ -29,9 +31,9 @@ export default async function HomePage() {
   let initialProjects: HubProject[] = DEFAULT_PROJECTS;
   let initialSlides: HubSlide[] = DEFAULT_SLIDES;
   let initialStaff: HubStaff[] = DEFAULT_STAFF;
+  let initialBoardMembers: HubBoardMember[] = DEFAULT_BOARD_MEMBERS;
   let initialHeroBg: HeroBackgroundConfig = DEFAULT_HERO_BACKGROUND;
   let initialStudentStats: StudentStats = DEFAULT_STUDENT_STATS;
-  let initialBoardPhotos: BoardPhotosMap = {};
   let initialSocialLinks: SocialLinksConfig = DEFAULT_SOCIAL_LINKS;
   let initialSchoolTheme: SchoolThemeId = DEFAULT_SCHOOL_THEME;
   let initialAdminEmail: string | null = null;
@@ -74,6 +76,7 @@ export default async function HomePage() {
               "hero_background",
               "student_stats",
               "board_photos",
+              "board_members",
               "social_links",
               "site_theme",
             ]),
@@ -142,14 +145,32 @@ export default async function HomePage() {
             };
           }
 
+          const boardMembersRow = settingsRows.find(
+            (r) => r.key === "board_members"
+          );
           const boardPhotosRow = settingsRows.find(
             (r) => r.key === "board_photos"
           );
+          const legacyPhotos: BoardPhotosMap =
+            boardPhotosRow?.value && typeof boardPhotosRow.value === "object"
+              ? (boardPhotosRow.value as BoardPhotosMap)
+              : {};
+
           if (
-            boardPhotosRow?.value &&
-            typeof boardPhotosRow.value === "object"
+            boardMembersRow?.value &&
+            Array.isArray(boardMembersRow.value) &&
+            boardMembersRow.value.length > 0
           ) {
-            initialBoardPhotos = boardPhotosRow.value as BoardPhotosMap;
+            initialBoardMembers = boardMembersRow.value as HubBoardMember[];
+          } else if (Object.keys(legacyPhotos).length > 0) {
+            // Preserve any previously uploaded board profile photos automatically
+            initialBoardMembers = DEFAULT_BOARD_MEMBERS.map((m) => ({
+              ...m,
+              photo_url:
+                (m.legacy_no ? legacyPhotos[String(m.legacy_no)] : "") ||
+                m.photo_url ||
+                "",
+            }));
           }
 
           const socialLinksRow = settingsRows.find(
@@ -202,9 +223,9 @@ export default async function HomePage() {
       initialProjects={initialProjects}
       initialSlides={initialSlides}
       initialStaff={initialStaff}
+      initialBoardMembers={initialBoardMembers}
       initialHeroBg={initialHeroBg}
       initialStudentStats={initialStudentStats}
-      initialBoardPhotos={initialBoardPhotos}
       initialSocialLinks={initialSocialLinks}
       initialSchoolTheme={initialSchoolTheme}
       initialAdminEmail={initialAdminEmail}

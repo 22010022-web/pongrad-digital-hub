@@ -13,8 +13,8 @@ import {
 import { DEFAULT_PROJECTS, SCHOOL_THEMES } from "@/data/schoolData";
 import { createClient } from "@/lib/supabase/client";
 import type {
-  BoardPhotosMap,
   HeroBackgroundConfig,
+  HubBoardMember,
   HubProject,
   HubSlide,
   HubStaff,
@@ -25,7 +25,7 @@ import type {
 } from "@/types/hub";
 import { AdminLoginModal } from "./AdminLoginModal";
 import { BackToTopButton } from "./BackToTopButton";
-import { BoardSection } from "./BoardSection";
+import { BoardSection, type BoardMemberFormValues } from "./BoardSection";
 import { ConfirmModal } from "./ConfirmModal";
 import { DigitalHubSection } from "./DigitalHubSection";
 import { DirectorsSection } from "./DirectorsSection";
@@ -54,7 +54,7 @@ const LOCAL_SLIDES_KEY = "pongrad_official_hub_slides_v1";
 const LOCAL_STAFF_KEY = "pongrad_official_hub_staff_v1";
 const LOCAL_HERO_BG_KEY = "pongrad_official_hub_hero_bg_v1";
 const LOCAL_STUDENT_STATS_KEY = "pongrad_official_hub_student_stats_v1";
-const LOCAL_BOARD_PHOTOS_KEY = "pongrad_official_hub_board_photos_v1";
+const LOCAL_BOARD_MEMBERS_KEY = "pongrad_official_hub_board_members_v1";
 const LOCAL_SOCIAL_LINKS_KEY = "pongrad_official_hub_social_links_v1";
 const LOCAL_VISITS_KEY = "pongrad_hub_local_visits_v1";
 const SESSION_VISITED_KEY = "pongrad_hub_session_visited";
@@ -63,9 +63,9 @@ interface PongradHubClientProps {
   initialProjects: HubProject[];
   initialSlides: HubSlide[];
   initialStaff: HubStaff[];
+  initialBoardMembers: HubBoardMember[];
   initialHeroBg: HeroBackgroundConfig;
   initialStudentStats: StudentStats;
-  initialBoardPhotos: BoardPhotosMap;
   initialSocialLinks: SocialLinksConfig;
   initialSchoolTheme: SchoolThemeId;
   initialAdminEmail: string | null;
@@ -77,9 +77,9 @@ export function PongradHubClient({
   initialProjects,
   initialSlides,
   initialStaff,
+  initialBoardMembers,
   initialHeroBg,
   initialStudentStats,
-  initialBoardPhotos,
   initialSocialLinks,
   initialSchoolTheme,
   initialAdminEmail,
@@ -89,12 +89,12 @@ export function PongradHubClient({
   const [projects, setProjects] = useState<HubProject[]>(initialProjects);
   const [slides, setSlides] = useState<HubSlide[]>(initialSlides);
   const [staffList, setStaffList] = useState<HubStaff[]>(initialStaff);
+  const [boardMembers, setBoardMembers] =
+    useState<HubBoardMember[]>(initialBoardMembers);
   const [heroBackground, setHeroBackground] =
     useState<HeroBackgroundConfig>(initialHeroBg);
   const [studentStats, setStudentStats] =
     useState<StudentStats>(initialStudentStats);
-  const [boardPhotos, setBoardPhotos] =
-    useState<BoardPhotosMap>(initialBoardPhotos);
   const [socialLinks, setSocialLinks] =
     useState<SocialLinksConfig>(initialSocialLinks);
   const [heroBgModalOpen, setHeroBgModalOpen] = useState<boolean>(false);
@@ -314,11 +314,11 @@ export function PongradHubClient({
           }));
         }
       }
-      const savedBoardPhotos = localStorage.getItem(LOCAL_BOARD_PHOTOS_KEY);
-      if (savedBoardPhotos) {
-        const parsedPhotos = JSON.parse(savedBoardPhotos) as BoardPhotosMap;
-        if (parsedPhotos && typeof parsedPhotos === "object") {
-          setBoardPhotos(parsedPhotos);
+      const savedBoardMembers = localStorage.getItem(LOCAL_BOARD_MEMBERS_KEY);
+      if (savedBoardMembers) {
+        const parsedBoard = JSON.parse(savedBoardMembers);
+        if (Array.isArray(parsedBoard) && parsedBoard.length > 0) {
+          setBoardMembers(parsedBoard as HubBoardMember[]);
         }
       }
       const savedSocial = localStorage.getItem(LOCAL_SOCIAL_LINKS_KEY);
@@ -472,9 +472,12 @@ export function PongradHubClient({
     }
   };
 
-  const persistLocalBoardPhotos = (nextPhotos: BoardPhotosMap) => {
+  const persistLocalBoardMembers = (nextMembers: HubBoardMember[]) => {
     try {
-      localStorage.setItem(LOCAL_BOARD_PHOTOS_KEY, JSON.stringify(nextPhotos));
+      localStorage.setItem(
+        LOCAL_BOARD_MEMBERS_KEY,
+        JSON.stringify(nextMembers)
+      );
     } catch {
       // ignore
     }
@@ -525,15 +528,14 @@ export function PongradHubClient({
     }
   };
 
-  const handleUpdateBoardPhoto = async (memberNo: number, photoUrl: string) => {
+  const persistBoardMembersToBackend = async (
+    nextMembers: HubBoardMember[],
+    successMessage: string
+  ) => {
     setIsSaving(true);
-    const nextPhotos: BoardPhotosMap = { ...boardPhotos };
-    if (photoUrl) {
-      nextPhotos[String(memberNo)] = photoUrl;
-    } else {
-      delete nextPhotos[String(memberNo)];
-    }
-
+    const sorted = [...nextMembers].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    );
     try {
       if (supabaseEnabled) {
         const supabase = createClient();
@@ -541,29 +543,19 @@ export function PongradHubClient({
 
         const { error } = await supabase.from("site_settings").upsert(
           {
-            key: "board_photos",
-            value: nextPhotos,
+            key: "board_members",
+            value: sorted,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "key" }
         );
         if (error) throw error;
-        setBoardPhotos(nextPhotos);
-        showToast(
-          photoUrl
-            ? "อัปเดตรูปโปรไฟล์คณะกรรมการบนฐานข้อมูลเรียบร้อยแล้ว"
-            : "ลบรูปโปรไฟล์คณะกรรมการเรียบร้อยแล้ว",
-          "success"
-        );
+        setBoardMembers(sorted);
+        showToast(successMessage, "success");
       } else {
-        setBoardPhotos(nextPhotos);
-        persistLocalBoardPhotos(nextPhotos);
-        showToast(
-          photoUrl
-            ? "อัปเดตรูปโปรไฟล์คณะกรรมการเรียบร้อยแล้ว"
-            : "ลบรูปโปรไฟล์คณะกรรมการเรียบร้อยแล้ว",
-          "success"
-        );
+        setBoardMembers(sorted);
+        persistLocalBoardMembers(sorted);
+        showToast(successMessage, "success");
       }
     } catch (err) {
       console.error(err);
@@ -571,10 +563,64 @@ export function PongradHubClient({
         err && typeof err === "object" && "message" in err
           ? ` (${String((err as { message: unknown }).message)})`
           : "";
-      showToast(`ไม่สามารถบันทึกรูปโปรไฟล์คณะกรรมการได้${detail}`, "error");
+      showToast(`ไม่สามารถบันทึกข้อมูลคณะกรรมการได้${detail}`, "error");
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleSaveBoardMember = async (values: BoardMemberFormValues) => {
+    let next: HubBoardMember[];
+    let msg: string;
+
+    if (values.id) {
+      next = boardMembers.map((m) =>
+        m.id === values.id
+          ? {
+              ...m,
+              name: values.name,
+              type: values.type,
+              role: values.role,
+              icon: values.icon,
+              photo_url: values.photo_url,
+              sort_order: values.sort_order,
+            }
+          : m
+      );
+      msg = "อัปเดตข้อมูลคณะกรรมการสถานศึกษาเรียบร้อยแล้ว";
+    } else {
+      next = [
+        ...boardMembers,
+        {
+          id: `board-${Date.now()}`,
+          name: values.name,
+          type: values.type,
+          role: values.role,
+          icon: values.icon,
+          photo_url: values.photo_url,
+          sort_order: values.sort_order,
+        },
+      ];
+      msg = "เพิ่มคณะกรรมการสถานศึกษาใหม่เรียบร้อยแล้ว";
+    }
+
+    await persistBoardMembersToBackend(next, msg);
+  };
+
+  const handleAskDeleteBoardMember = (member: HubBoardMember) => {
+    setConfirmState({
+      isOpen: true,
+      title: "ลบรายชื่อคณะกรรมการสถานศึกษา?",
+      message: `ต้องการลบ "${member.name}" (${member.role}) ออกจากทำเนียบคณะกรรมการสถานศึกษาใช่หรือไม่?`,
+      action: async () => {
+        const next = boardMembers.filter((m) => m.id !== member.id);
+        await persistBoardMembersToBackend(
+          next,
+          `ลบ "${member.name}" ออกจากคณะกรรมการสถานศึกษาแล้ว`
+        );
+        setConfirmState((prev) => ({ ...prev, isOpen: false, action: null }));
+      },
+    });
   };
 
   const refreshStaffFromSupabase = async () => {
@@ -1152,6 +1198,7 @@ export function PongradHubClient({
         <LeftSidebar
           projects={projects}
           staffCount={staffList.length}
+          boardCount={boardMembers.length}
           studentCount={studentStats.total_students}
           visitorCount={visitorCount}
           isAuthenticated={Boolean(adminEmail)}
@@ -1323,10 +1370,11 @@ export function PongradHubClient({
 
         <RevealOnScroll>
           <BoardSection
-            boardPhotos={boardPhotos}
+            boardMembers={boardMembers}
             isAdminMode={isAdminMode}
             isSaving={isSaving}
-            onUpdateBoardPhoto={handleUpdateBoardPhoto}
+            onSaveBoardMember={handleSaveBoardMember}
+            onDeleteBoardMember={handleAskDeleteBoardMember}
           />
         </RevealOnScroll>
 

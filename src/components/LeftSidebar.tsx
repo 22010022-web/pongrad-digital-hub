@@ -33,6 +33,7 @@ import { ProjectIcon } from "./ProjectIcon";
 interface LeftSidebarProps {
   projects: HubProject[];
   staffCount: number;
+  boardCount: number;
   studentCount: number;
   visitorCount: number | null;
   isAuthenticated: boolean;
@@ -58,6 +59,7 @@ interface NavItem {
 export function LeftSidebar({
   projects,
   staffCount,
+  boardCount,
   studentCount,
   visitorCount,
   isAuthenticated,
@@ -129,9 +131,9 @@ export function LeftSidebar({
       {
         id: "board",
         label: "คณะกรรมการสถานศึกษา",
-        subtitle: "ชุดปัจจุบัน 9 ท่าน",
+        subtitle: `ชุดปัจจุบัน ${boardCount} ท่าน`,
         icon: Users,
-        badge: "9",
+        badge: String(boardCount),
       },
       {
         id: "location",
@@ -140,7 +142,7 @@ export function LeftSidebar({
         icon: MapPin,
       },
     ],
-    [projects.length, staffCount, studentCount]
+    [projects.length, staffCount, boardCount, studentCount]
   );
 
   // Track active section + reading scroll progress

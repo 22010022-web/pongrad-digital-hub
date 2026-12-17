@@ -58,6 +58,22 @@ export interface DirectorItem {
   current?: boolean;
 }
 
+export type BoardRole =
+  | "ประธานกรรมการ"
+  | "กรรมการและเลขานุการ"
+  | "กรรมการ";
+
+export type BoardIconName =
+  | "crown"
+  | "graduation-cap"
+  | "building-2"
+  | "landmark"
+  | "award"
+  | "heart-handshake"
+  | "home"
+  | "sun"
+  | "file-signature";
+
 export interface BoardMember {
   no: number;
   name: string;
@@ -74,6 +90,17 @@ export interface BoardMember {
     | "file-signature";
   isSecretary?: boolean;
   photo_url?: string;
+}
+
+export interface HubBoardMember {
+  id: string;
+  legacy_no?: number;
+  name: string;
+  type: string;
+  role: BoardRole;
+  icon: BoardIconName;
+  photo_url?: string;
+  sort_order: number;
 }
 
 export type BoardPhotosMap = Record<string, string>;
