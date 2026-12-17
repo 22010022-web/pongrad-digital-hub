@@ -1051,12 +1051,12 @@ export function PongradHubClient({
 
   return (
     <div className="relative min-h-screen flex flex-col selection:bg-pink-500/30 selection:text-purple-950 dark:selection:text-pink-200">
-      {/* Liquid Glass iOS 2026 — Ambient Mesh Orbs & Subtle Grid Background */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="animate-blob-slow absolute -top-24 -left-24 h-[480px] w-[480px] rounded-full bg-purple-500/25 blur-[110px] dark:bg-purple-600/35" />
-        <div className="animate-blob-reverse absolute top-1/4 -right-24 h-[440px] w-[440px] rounded-full bg-pink-400/25 blur-[110px] dark:bg-pink-500/30" />
-        <div className="animate-blob-slow absolute -bottom-32 left-1/3 h-[500px] w-[500px] rounded-full bg-fuchsia-400/20 blur-[120px] dark:bg-violet-600/25" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(168,85,247,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(236,72,153,0.055)_1px,transparent_1px)] bg-[size:48px_48px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)]" />
+      {/* Liquid Glass iOS 2026 — GPU-Accelerated Ambient Mesh Orbs & Subtle Grid Background */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden contain-strict">
+        <div className="animate-blob-slow transform-gpu will-change-transform absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full bg-purple-500/22 blur-[84px] dark:bg-purple-600/32" />
+        <div className="animate-blob-reverse transform-gpu will-change-transform absolute top-1/4 -right-24 h-[380px] w-[380px] rounded-full bg-pink-400/22 blur-[84px] dark:bg-pink-500/28" />
+        <div className="animate-blob-slow transform-gpu will-change-transform absolute -bottom-32 left-1/3 h-[440px] w-[440px] rounded-full bg-fuchsia-400/18 blur-[92px] dark:bg-violet-600/22" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(168,85,247,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(236,72,153,0.05)_1px,transparent_1px)] bg-[size:48px_48px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.032)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.032)_1px,transparent_1px)]" />
       </div>
 
       <Navbar

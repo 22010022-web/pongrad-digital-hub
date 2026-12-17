@@ -159,7 +159,9 @@ export function LeftSidebar({
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
 
-    const handleScroll = () => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
@@ -167,10 +169,16 @@ export function LeftSidebar({
         docHeight > 0
           ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)))
           : 0;
-      setScrollProgress(pct);
+      setScrollProgress((prev) => (prev === pct ? prev : pct));
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     let observer: IntersectionObserver | null = null;
@@ -191,6 +199,7 @@ export function LeftSidebar({
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
   }, []);

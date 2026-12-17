@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import {
   Award,
   BookOpen,
+  GraduationCap,
   Images,
   LayoutGrid,
   LogIn,
   LogOut,
+  MapPin,
   Menu,
   Moon,
   ShieldCheck,
@@ -219,50 +221,63 @@ export function Navbar({
 
         {/* Mobile Dropdown Nav */}
         {mobileMenuOpen && (
-          <div className="lg:hidden pb-3 pt-1 border-t border-purple-100/70">
+          <div className="lg:hidden pb-3 pt-2 border-t border-purple-100/70 dark:border-white/15">
             <div className="grid grid-cols-2 gap-2">
               <a
                 href="#gallery"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
               >
-                <Images className="w-4 h-4 text-pink-600" /> ภาพกิจกรรม
+                <Images className="w-4 h-4 text-pink-600 dark:text-pink-300" /> ภาพกิจกรรม
               </a>
               <a
                 href="#identity"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
               >
-                <Sparkles className="w-4 h-4 text-pink-600" /> อัตลักษณ์โรงเรียน
+                <Sparkles className="w-4 h-4 text-pink-600 dark:text-pink-300" /> อัตลักษณ์โรงเรียน
               </a>
               <a
                 href="#digital-hub"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
               >
-                <LayoutGrid className="w-4 h-4 text-purple-700" /> ศูนย์รวมระบบ
+                <LayoutGrid className="w-4 h-4 text-purple-700 dark:text-purple-300" /> ศูนย์รวมระบบ
               </a>
               <a
                 href="#history"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
               >
-                <BookOpen className="w-4 h-4 text-purple-700" /> ประวัติโรงเรียน
+                <BookOpen className="w-4 h-4 text-purple-700 dark:text-purple-300" /> ประวัติโรงเรียน
               </a>
               <a
                 href="#directors"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
               >
-                <Award className="w-4 h-4 text-purple-700" /> ทำเนียบผู้บริหาร
+                <Award className="w-4 h-4 text-purple-700 dark:text-purple-300" /> ทำเนียบผู้บริหาร
+              </a>
+              <a
+                href="#staff"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
+              >
+                <GraduationCap className="w-4 h-4 text-pink-600 dark:text-pink-300" /> ทำเนียบครูและบุคลากร
               </a>
               <a
                 href="#board"
                 onClick={() => setMobileMenuOpen(false)}
-                className="col-span-2 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/70 text-purple-900"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
               >
-                <Users className="w-4 h-4 text-purple-700" />{" "}
-                คณะกรรมการสถานศึกษา
+                <Users className="w-4 h-4 text-purple-700 dark:text-purple-300" /> คณะกรรมการสถานศึกษา
+              </a>
+              <a
+                href="#location"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-heading font-medium bg-purple-50/80 dark:bg-white/10 text-purple-900 dark:text-white"
+              >
+                <MapPin className="w-4 h-4 text-pink-600 dark:text-pink-300" /> ที่ตั้งและแผนที่
               </a>
             </div>
           </div>

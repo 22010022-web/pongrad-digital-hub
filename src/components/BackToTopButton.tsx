@@ -8,20 +8,34 @@ export function BackToTopButton() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       const pct =
-        docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        docHeight > 0
+          ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)))
+          : 0;
+      const shouldShow = scrollTop > 260;
 
-      setProgress(pct);
-      setVisible(scrollTop > 260);
+      setProgress((prev) => (prev === pct ? prev : pct));
+      setVisible((prev) => (prev === shouldShow ? prev : shouldShow));
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const scrollToTop = () => {

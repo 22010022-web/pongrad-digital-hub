@@ -476,3 +476,17 @@ html.dark .hover-lift:hover {
 section[id] {
   scroll-margin-top: 84px;
 }
+
+/* Respect Reduced Motion preference for smooth accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-blob-slow,
+  .animate-blob-reverse,
+  .animate-shimmer-line,
+  .animate-float-slow,
+  .animate-float-delayed {
+    animation: none !important;
+  }
+}
