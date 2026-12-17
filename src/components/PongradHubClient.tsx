@@ -21,6 +21,7 @@ import type {
   ToastItem,
 } from "@/types/hub";
 import { AdminLoginModal } from "./AdminLoginModal";
+import { BackToTopButton } from "./BackToTopButton";
 import { BoardSection } from "./BoardSection";
 import { ConfirmModal } from "./ConfirmModal";
 import { DigitalHubSection } from "./DigitalHubSection";
@@ -1230,6 +1231,7 @@ export function PongradHubClient({
       />
 
       <ToastContainer toasts={toasts} />
+      <BackToTopButton />
     </div>
   );
 }
