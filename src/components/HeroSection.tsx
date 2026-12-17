@@ -120,13 +120,17 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* School Title */}
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+          {/* School Title + Liquid Glass Animated Shimmer Line */}
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight drop-shadow-sm">
             โรงเรียนวัดโป่งแรด{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-white">
               (ปคุณวิทยาคาร)
             </span>
           </h2>
+          <div className="relative mt-3 h-[2px] w-56 sm:w-80 overflow-hidden rounded-full bg-white/20">
+            <div className="h-full w-full rounded-full bg-gradient-to-r from-transparent via-pink-300 to-transparent opacity-80" />
+            <div className="animate-shimmer-line pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
+          </div>
           <p className="mt-3 font-heading text-base sm:text-lg font-medium text-pink-200 tracking-wide">
             ปณิธานสูงสุดของโรงเรียน: “สร้างคนดีเหนือสิ่งอื่นใด”
           </p>
@@ -243,8 +247,8 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Decorative Wave Divider */}
-      <div className="relative w-full overflow-hidden leading-none pointer-events-none -mb-px">
+      {/* Decorative Wave Divider (Adapts to Light #f5f2ff & Dark #090612) */}
+      <div className="relative w-full overflow-hidden leading-none pointer-events-none -mb-px text-[#f5f2ff] dark:text-[#090612]">
         <svg
           viewBox="0 0 1440 70"
           fill="none"
@@ -254,12 +258,12 @@ export function HeroSection({
         >
           <path
             d="M0 32C240 72 480 72 720 40C960 8 1200 8 1440 44V70H0V32Z"
-            fill="#FAF5FF"
+            fill="currentColor"
             fillOpacity="0.45"
           />
           <path
             d="M0 46C300 12 600 12 900 44C1140 68 1320 56 1440 38V70H0V46Z"
-            fill="#FAF5FF"
+            fill="currentColor"
           />
         </svg>
       </div>

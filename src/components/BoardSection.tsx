@@ -172,7 +172,7 @@ export function BoardSection({
   return (
     <section
       id="board"
-      className="bg-gradient-to-b from-purple-50/50 to-white border-t border-purple-100/80 py-14 sm:py-20"
+      className="bg-purple-50/30 dark:bg-transparent border-t border-purple-200/50 dark:border-white/10 py-14 sm:py-20"
     >
       {/* Hidden shared file input for quick avatar upload */}
       <input

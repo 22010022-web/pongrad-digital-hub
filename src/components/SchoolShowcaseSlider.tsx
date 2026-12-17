@@ -130,7 +130,7 @@ export function SchoolShowcaseSlider({
   return (
     <section
       id="gallery"
-      className="relative bg-gradient-to-b from-purple-50/70 via-white to-slate-50/60 border-b border-purple-100/80 py-12 sm:py-16 overflow-hidden"
+      className="relative bg-white/30 dark:bg-transparent backdrop-blur-[2px] border-b border-purple-200/50 dark:border-white/10 py-12 sm:py-16 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}

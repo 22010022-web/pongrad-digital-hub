@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-heading: var(--font-prompt), sans-serif;
   --font-body: var(--font-sarabun), sans-serif;
@@ -11,8 +13,14 @@ html {
 
 body {
   font-family: var(--font-sarabun), sans-serif;
-  background-color: #f8fafc;
+  background-color: #f5f2ff;
   color: #1e293b;
+  transition: background-color 0.45s ease, color 0.35s ease;
+}
+
+html.dark body {
+  background-color: #090612;
+  color: #f8fafc;
 }
 
 h1,
@@ -23,6 +31,22 @@ h5,
 h6,
 .font-heading {
   font-family: var(--font-prompt), sans-serif;
+}
+
+/* Custom Liquid Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 72, 153, 0.55);
 }
 
 /* Hero Geometric Pattern (Purple & Pink) */
@@ -36,18 +60,150 @@ h6,
   background-position: 0 0, 15px 15px;
 }
 
-/* Glassmorphism */
-.glass-nav {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+/* Subtle Frosted Glass Noise Texture */
+.glass-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
 }
 
+/* Liquid Glass iOS 2026 — Navigation Bar */
+.glass-nav {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(250, 245, 255, 0.68) 60%,
+    rgba(253, 242, 248, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 0 8px 32px rgba(124, 58, 237, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+html.dark .glass-nav {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 12, 38, 0.72) 0%,
+    rgba(15, 9, 28, 0.66) 60%,
+    rgba(35, 12, 42, 0.68) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Liquid Glass iOS 2026 — Dark Translucent Glass (Hero Cards & Badges) */
 .glass-dark {
-  background: rgba(59, 7, 100, 0.42);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(244, 114, 182, 0.32);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(88, 28, 135, 0.28) 55%,
+    rgba(236, 72, 153, 0.16) 100%
+  );
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 32px rgba(28, 7, 56, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1px rgba(244, 114, 182, 0.22);
+}
+
+/* Liquid Glass iOS 2026 — Universal Card Surface */
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(255, 255, 255, 0.56) 55%,
+    rgba(244, 114, 182, 0.08) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 10px 32px rgba(124, 58, 237, 0.08),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(236, 72, 153, 0.1);
+}
+
+html.dark .liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(236, 72, 153, 0.08) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 1px rgba(236, 72, 153, 0.16);
+}
+
+/* Global Dark-Mode Liquid Glass Harmonization for Sections & Cards */
+html.dark main section {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html.dark main .bg-white,
+html.dark main .bg-white\/95 {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 60%,
+    rgba(236, 72, 153, 0.07) 100%
+  ) !important;
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+}
+
+html.dark main .text-slate-900,
+html.dark main .text-slate-800,
+html.dark main .text-purple-950,
+html.dark main .text-purple-900 {
+  color: #f8fafc !important;
+}
+
+html.dark main .text-slate-700,
+html.dark main .text-slate-600 {
+  color: rgba(241, 245, 249, 0.84) !important;
+}
+
+html.dark main .text-slate-500,
+html.dark main .text-slate-400 {
+  color: rgba(226, 232, 240, 0.65) !important;
+}
+
+html.dark main .text-purple-700,
+html.dark main .text-purple-800 {
+  color: #e9d5ff !important;
+}
+
+html.dark main .bg-purple-50,
+html.dark main .bg-purple-50\/80,
+html.dark main .bg-pink-50,
+html.dark main .bg-slate-100,
+html.dark main .bg-amber-50,
+html.dark main .bg-sky-50,
+html.dark main .bg-emerald-50 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.dark main input,
+html.dark main select,
+html.dark main textarea {
+  background-color: rgba(15, 10, 30, 0.72) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html.dark main tr.hover\:bg-slate-50:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+html.dark main .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
 /* Hide scrollbars on horizontal tabs */
@@ -59,15 +215,22 @@ h6,
   scrollbar-width: none;
 }
 
-/* Card Hover Transition */
+/* Card Hover Transition — Liquid Glass Lift */
 .hover-lift {
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .hover-lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 25px -5px rgba(107, 33, 168, 0.1),
-    0 8px 10px -6px rgba(219, 39, 119, 0.07);
+  box-shadow: 0 18px 36px -6px rgba(124, 58, 237, 0.16),
+    0 8px 16px -6px rgba(236, 72, 153, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75);
+}
+
+html.dark .hover-lift:hover {
+  box-shadow: 0 18px 38px -6px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(236, 72, 153, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
 
 /* Toast Animation */
@@ -83,6 +246,50 @@ h6,
 }
 .toast-enter {
   animation: slideInUp 0.3s ease-out forwards;
+}
+
+/* Liquid Glass Ambient Blobs & Traveling Shimmer Line */
+@keyframes blobSlow {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(35px, -25px) scale(1.08);
+  }
+  100% {
+    transform: translate(-20px, 20px) scale(0.95);
+  }
+}
+
+@keyframes blobReverse {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(-30px, 30px) scale(1.1);
+  }
+  100% {
+    transform: translate(25px, -15px) scale(0.92);
+  }
+}
+
+@keyframes shimmerLine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-blob-slow {
+  animation: blobSlow 12s infinite alternate ease-in-out;
+}
+.animate-blob-reverse {
+  animation: blobReverse 14s infinite alternate ease-in-out;
+}
+.animate-shimmer-line {
+  animation: shimmerLine 2.8s infinite linear;
 }
 
 /* Floating Ambient Orbs & Slider Progress */

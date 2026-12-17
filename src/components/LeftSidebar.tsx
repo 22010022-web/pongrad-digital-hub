@@ -231,7 +231,7 @@ export function LeftSidebar({
   };
 
   const renderSidebarBody = (isCompact: boolean, closeOnClick: boolean) => (
-    <div className="flex flex-col h-full bg-gradient-to-b from-white via-purple-50/30 to-pink-50/35">
+    <div className="flex flex-col h-full bg-gradient-to-b from-white/70 via-purple-50/35 to-pink-50/40 dark:from-[#160d29]/85 dark:via-[#110a21]/85 dark:to-[#1a0c26]/85">
       {/* Top Brand + Reading Progress Card */}
       {!isCompact ? (
         <div className="p-3 pb-1.5">
@@ -306,7 +306,7 @@ export function LeftSidebar({
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
               placeholder="ค้นหาเมนูหรือระบบด่วน..."
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white text-xs text-slate-700 placeholder-slate-400 border border-purple-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/15 focus:outline-none shadow-xs"
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.08] text-xs text-slate-700 dark:text-white placeholder-slate-400 dark:placeholder-white/45 border border-purple-100 dark:border-white/15 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/15 focus:outline-none shadow-xs"
             />
             {quickQuery && (
               <button
@@ -362,7 +362,7 @@ export function LeftSidebar({
                 } rounded-2xl transition-all duration-200 ${
                   isActive
                     ? "bg-gradient-to-r from-purple-700 via-purple-600 to-pink-600 text-white shadow-md shadow-purple-700/20 scale-[1.01]"
-                    : "text-slate-700 hover:bg-white hover:text-purple-800 hover:shadow-xs border border-transparent hover:border-purple-100"
+                    : "text-slate-700 dark:text-white/80 hover:bg-white/80 dark:hover:bg-white/10 hover:text-purple-800 dark:hover:text-white hover:shadow-xs border border-transparent hover:border-purple-100 dark:hover:border-white/15"
                 }`}
               >
                 {/* Left Active Glow Bar */}
@@ -414,13 +414,13 @@ export function LeftSidebar({
 
         {/* Collapsible Quick Launch Digital Apps */}
         {!isCompact && (
-          <div className="rounded-2xl bg-white/85 border border-purple-100 p-2.5 shadow-xs">
+          <div className="rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-purple-100 dark:border-white/15 p-2.5 shadow-xs backdrop-blur-md">
             <button
               onClick={() => setAppsExpanded((v) => !v)}
               type="button"
               className="w-full flex items-center justify-between px-1.5 py-1 text-left cursor-pointer"
             >
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-heading font-bold text-purple-900">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-heading font-bold text-purple-900 dark:text-pink-200">
                 <Rocket className="w-3.5 h-3.5 text-pink-600" />
                 ทางลัดระบบดิจิทัล
               </span>
@@ -515,7 +515,7 @@ export function LeftSidebar({
       </div>
 
       {/* Bottom Interactive Utility Dock */}
-      <div className="p-3 border-t border-purple-100 bg-white/90 space-y-2.5">
+      <div className="p-3 border-t border-purple-100 dark:border-white/15 bg-white/75 dark:bg-white/[0.05] space-y-2.5 backdrop-blur-md">
         {!isCompact ? (
           <>
             {/* Font Size & Visitor Pill Row */}
@@ -574,12 +574,12 @@ export function LeftSidebar({
             </div>
 
             {/* Live Visitor Counter Mini Bar */}
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-100 text-[11px] font-heading">
-              <span className="inline-flex items-center gap-1.5 text-slate-600">
-                <Eye className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-50/90 to-pink-50/90 dark:from-white/[0.08] dark:to-pink-500/10 border border-purple-100 dark:border-white/15 text-[11px] font-heading">
+              <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-white/75">
+                <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 ผู้เข้าชมเว็บไซต์
               </span>
-              <span className="font-bold text-purple-900">
+              <span className="font-bold text-purple-900 dark:text-pink-200">
                 {visitorCount !== null
                   ? `${visitorCount.toLocaleString("th-TH")} ครั้ง`
                   : "..."}
@@ -654,9 +654,9 @@ export function LeftSidebar({
 
   return (
     <>
-      {/* Desktop Floating Fixed Rounded Left Sidebar */}
+      {/* Desktop Floating Fixed Rounded Left Sidebar (Liquid Glass iOS 2026) */}
       <aside
-        className={`hidden lg:flex flex-col fixed top-[80px] left-3 bottom-3 rounded-3xl overflow-hidden bg-white/95 backdrop-blur-xl border border-purple-200/80 shadow-xl shadow-purple-950/10 transition-all duration-300 z-30 ${
+        className={`hidden lg:flex flex-col fixed top-[80px] left-3 bottom-3 rounded-[28px] overflow-hidden liquid-glass glass-noise transition-all duration-300 z-30 ${
           collapsed ? "w-[74px]" : "w-[272px]"
         }`}
       >

@@ -101,6 +101,33 @@ export function PongradHubClient({
   const [loginModalOpen, setLoginModalOpen] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+
+  // Restore saved Light / Dark Liquid Glass theme
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("pongrad_hub_theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+        setIsDarkMode(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleToggleTheme = () => {
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      try {
+        localStorage.setItem("pongrad_hub_theme", next ? "dark" : "light");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const [projectModalOpen, setProjectModalOpen] = useState<boolean>(false);
   const [editingProject, setEditingProject] = useState<HubProject | null>(null);
@@ -945,19 +972,29 @@ export function PongradHubClient({
       : 1;
 
   return (
-    <div className="min-h-screen flex flex-col selection:bg-pink-200 selection:text-purple-950">
+    <div className="relative min-h-screen flex flex-col selection:bg-pink-500/30 selection:text-purple-950 dark:selection:text-pink-200">
+      {/* Liquid Glass iOS 2026 — Ambient Mesh Orbs & Subtle Grid Background */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="animate-blob-slow absolute -top-24 -left-24 h-[480px] w-[480px] rounded-full bg-purple-500/25 blur-[110px] dark:bg-purple-600/35" />
+        <div className="animate-blob-reverse absolute top-1/4 -right-24 h-[440px] w-[440px] rounded-full bg-pink-400/25 blur-[110px] dark:bg-pink-500/30" />
+        <div className="animate-blob-slow absolute -bottom-32 left-1/3 h-[500px] w-[500px] rounded-full bg-fuchsia-400/20 blur-[120px] dark:bg-violet-600/25" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(168,85,247,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(236,72,153,0.055)_1px,transparent_1px)] bg-[size:48px_48px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)]" />
+      </div>
+
       <Navbar
         isAuthenticated={Boolean(adminEmail)}
         adminEmail={adminEmail}
         isAdminMode={isAdminMode}
+        isDarkMode={isDarkMode}
         supabaseEnabled={supabaseEnabled}
+        onToggleTheme={handleToggleTheme}
         onToggleAdminMode={handleToggleAdminMode}
         onOpenLogin={() => setLoginModalOpen(true)}
         onLogout={handleLogout}
         onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
       />
 
-      <div className="flex-1 min-w-0">
+      <div className="relative z-10 flex-1 min-w-0">
         <LeftSidebar
           projects={projects}
           staffCount={staffList.length}
@@ -995,11 +1032,11 @@ export function PongradHubClient({
             </div>
           </div>
 
-      {/* Admin Banner */}
+      {/* Admin Banner (Liquid Glass) */}
       {isAdminMode && (
-        <div className="bg-amber-50 border-b border-amber-200 sticky top-[68px] z-30">
+        <div className="bg-amber-50/85 dark:bg-amber-950/60 backdrop-blur-xl border-b border-amber-200/80 dark:border-amber-400/30 sticky top-[68px] z-30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-medium">
+            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-100 text-xs sm:text-sm font-medium">
               <Wrench className="w-4 h-4 text-amber-600 flex-shrink-0" />
               <span>
                 <strong>โหมดผู้ดูแลระบบเปิดอยู่:</strong>{" "}
